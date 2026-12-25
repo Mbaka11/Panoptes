@@ -1,0 +1,46 @@
+"""Launch from the project virtual environment on Windows."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parent
+parser = argparse.ArgumentParser()
+parser.add_argument("mode", choices=["demo", "smoke", "full", "low"], default="demo", nargs="?")
+parser.add_argument("--gpu", action="store_true", help="Log system-wide NVIDIA usage")
+options = parser.parse_args()
+mode = options.mode
+homes = [os.getenv("WEBOTS_HOME"), Path(os.environ["LOCALAPPDATA"]) / "Programs/Webots",
+         Path(os.environ["ProgramFiles"]) / "Webots"]
+exe = next((p for h in homes if h and
+            (p := Path(h) / "msys64/ucrt64/bin/webots.exe").is_file()), None)
+if not exe:
+    sys.exit("Définir WEBOTS_HOME vers le dossier Webots.")
+env = dict(os.environ, PANOPTES_RUN=mode,
+           PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
+args = [str(exe), "--mode=realtime", "--stdout", "--stderr"]
+if mode != "demo":
+    args += ["--batch"]
+world = root / "simulation/worlds/panoptes.wbt"
+if mode == "low":
+    scene = world.read_text(encoding="utf8")
+    world = world.with_name("panoptes-low.wbt")
+    world.write_text(scene.replace("width 640", "width 320").replace("height 480", "height 240"),
+                     encoding="utf8")
+args.append(str(world))
+out = root / "temp"
+out.mkdir(exist_ok=True)
+monitor = None
+if options.gpu:
+    query = "timestamp,utilization.gpu,memory.used,power.draw,temperature.gpu"
+    with (out / f"{mode}-gpu.csv").open("w") as log:
+        monitor = subprocess.Popen(
+            ["nvidia-smi", "--query-gpu=" + query, "--format=csv,nounits", "-l", "1"],
+            stdout=log, creationflags=subprocess.CREATE_NO_WINDOW)
+try:
+    sys.exit(subprocess.call(args, cwd=exe.parent, env=env))
+finally:
+    if monitor is not None:
+        monitor.terminate()
+        monitor.wait()

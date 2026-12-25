@@ -5,3 +5,6 @@ temp/*
 __pycache__/
 *.pyc
 .pytest_cache/
+*.wbproj
+.ipynb_checkpoints/
+simulation/worlds/panoptes-low.wbt

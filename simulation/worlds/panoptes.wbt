@@ -1,0 +1,167 @@
+#VRML_SIM R2025a utf8
+WorldInfo {
+  basicTimeStep 10
+  coordinateSystem "ENU"
+  contactProperties [
+    ContactProperties {
+      material1 "ball"
+      material2 "track"
+      coulombFriction [ 0.65 ]
+      bounce 0
+    }
+  ]
+}
+Viewpoint {
+  orientation -0.18557832 0.18557832 0.96494631 1.60647158
+  position 0 -4 2.25
+  fieldOfView 1.14
+}
+Background {
+  skyColor [ 0.07 0.12 0.17 ]
+}
+DirectionalLight {
+  direction 0.45 0.35 -1
+  ambientIntensity 0.55
+  intensity 2
+  castShadows TRUE
+}
+DirectionalLight {
+  direction -0.7 -0.55 -0.35
+  color 0.64 0.82 1
+  intensity 1.1
+}
+Solid {
+  translation 0 0 -0.05
+  children [
+    Shape {
+      appearance DEF GRAPHITE PBRAppearance {
+        baseColor 0.085 0.14 0.21
+        roughness 0.75
+        metalness 0
+      }
+      geometry DEF FLOOR Box { size 14 14 0.1 }
+    }
+  ]
+  name "floor"
+  boundingObject USE FLOOR
+}
+Pose {
+  translation 0 2.5 2
+  children [
+    Shape {
+      appearance USE GRAPHITE
+      geometry Box { size 14 0.1 4 }
+    }
+  ]
+}
+# The two upper faces meet at x = 0, z = 0.4 m.
+Solid {
+  translation -0.999 0 0.46
+  rotation 0 1 0 0.1
+  children [
+    DEF DECK Group {
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.67 0.78 0.84
+            roughness 0.6
+            metalness 0
+          }
+          geometry DEF PLANK Box { size 2 0.88 0.08 }
+        }
+        Pose {
+          translation 0 -0.441 0
+          children [
+            Shape {
+              appearance DEF AQUA PBRAppearance {
+                baseColor 0.02 0.68 0.76
+                roughness 0.45
+                metalness 0
+              }
+              geometry Box { size 1.98 0.004 0.027 }
+            }
+          ]
+        }
+        Pose {
+          translation -0.75 0 0.041
+          children [
+            DEF TICK Shape {
+              appearance USE GRAPHITE
+              geometry Box { size 0.012 0.85 0.002 }
+            }
+          ]
+        }
+        Pose { translation -0.5 0 0.041 children [ USE TICK ] }
+        Pose { translation -0.25 0 0.041 children [ USE TICK ] }
+        Pose { translation 0 0 0.041 children [ USE TICK ] }
+        Pose { translation 0.25 0 0.041 children [ USE TICK ] }
+        Pose { translation 0.5 0 0.041 children [ USE TICK ] }
+        Pose { translation 0.75 0 0.041 children [ USE TICK ] }
+      ]
+    }
+  ]
+  name "west ramp"
+  contactMaterial "track"
+  boundingObject USE PLANK
+}
+Solid {
+  translation 0.999 0 0.46
+  rotation 0 1 0 -0.1
+  children [ USE DECK ]
+  name "east ramp"
+  contactMaterial "track"
+  boundingObject USE PLANK
+}
+Pose {
+  translation -1.8 0 0.255
+  children [
+    DEF FOOT Shape {
+      appearance PBRAppearance {
+        baseColor 0.17 0.27 0.35
+        metalness 0.2
+        roughness 0.6
+      }
+      geometry Box { size 0.17 0.79 0.51 }
+    }
+  ]
+}
+Pose { translation 1.8 0 0.255 children [ USE FOOT ] }
+DEF BALL Solid {
+  translation -1.68 0 0.717
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0.085 0.009
+        roughness 0.35
+        metalness 0
+      }
+      geometry DEF MARBLE Sphere {
+        radius 0.145
+        subdivision 3
+      }
+    }
+  ]
+  name "orange ball"
+  contactMaterial "ball"
+  boundingObject USE MARBLE
+  physics Physics {
+    density -1
+    mass 0.25
+  }
+}
+DEF CAMBOT Robot {
+  translation 0 -4 2.25
+  rotation -0.18557832 0.18557832 0.96494631 1.60647158
+  children [
+    Camera {
+      name "camera"
+      width 640
+      height 480
+      fieldOfView 1.14
+      near 0.05
+    }
+  ]
+  name "fixed camera"
+  supervisor TRUE
+  controller "benchmark"
+}
