@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panoptes · Laboratoire de vision</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1119;--panel:#121d2a;--edge:#273749;--fg:#ebf3fb;--muted:#9db1c8;--accent:#65e4ce}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main,header{max-width:1400px;margin:auto;padding:0 clamp(18px,4vw,68px)}
+.row,header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:75px;border-bottom:1px solid var(--edge)}
+.brand{display:flex;gap:12px;align-items:center;letter-spacing:.18em;font-size:15px}
+.brand svg{width:34px;color:var(--accent)}
+code,small,.score{font:13px ui-monospace,Consolas,monospace;color:var(--accent)}
+h1{font-size:clamp(25px,3vw,40px);margin:34px 0 0;letter-spacing:-.04em}
+h2{font-size:19px;margin:0 0 14px}
+p,footer,label,.hint{color:var(--muted)}
+p{margin:5px 0 16px}
+nav{justify-content:flex-start;gap:26px;border-bottom:1px solid var(--edge);margin:18px 0 22px}
+button,select,.upload{padding:10px 15px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--fg);cursor:pointer;font:inherit}
+button:hover:not(:disabled),select:hover,.upload:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav button{background:none;border:0;border-radius:0;color:var(--muted);border-bottom:2px solid transparent;padding:12px 0}
+nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.filters{justify-content:flex-start;gap:10px;margin-bottom:20px}
+.filters label{font-size:13px}
+select{display:block;margin-top:4px;font-size:14px;min-width:130px}
+#count{margin-left:auto;align-self:flex-end;padding:10px 0}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(225px,100%),1fr));gap:16px}
+.tile{overflow:hidden;text-align:left;padding:0}
+img{display:block;background:#192838;width:100%;aspect-ratio:4/3;object-fit:contain}
+.tile .row{padding:12px;gap:4px}
+.tile .hint{font-size:13px}
+.tile:hover img{filter:brightness(1.08)}
+footer{padding:25px 0 50px;font-size:14px}
+dialog{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;width:min(94vw,630px)}
+dialog::backdrop{background:#03080edb}
+dialog img{border-radius:7px;margin:12px 0}
+dialog p{margin:10px 0}
+.box{border:1px solid var(--edge);background:var(--panel);border-radius:12px;padding:clamp(16px,2.3vw,30px);min-width:0;overflow:auto}
+.score{font-size:36px}
+#charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+table{width:100%;border-spacing:5px;font-size:14px;text-align:center}
+th{color:var(--muted);font-weight:500}
+td{border-radius:6px;font-size:20px;font-variant-numeric:tabular-nums;height:62px}
+#curve{display:block;width:100%;max-height:290px}
+[hidden]{display:none!important}
+@media(max-width:760px){#charts{grid-template-columns:1fr} .filters label{flex:1}select{width:100%} #count{margin-left:0;width:100%}header{height:62px}}
+</style>
+<header><b class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 20Q20 -5 38 20Q20 45 2 20Z"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>PANOPTES</b><small>WEBOTS / V0.2</small></header>
+<main>
+<h1>Laboratoire de vision</h1>
+<p>Classification de formes en studio virtuel</p>
+<nav aria-label="Vues">
+<button id="browse" aria-pressed="true">Jeu de données</button>
+<button id="metrics" aria-pressed="false">Résultats Colab</button>
+</nav>
+<section id="explorer">
+<div class="row filters">
+<label>Forme<select id="label"><option value="">Toutes</option></select></label>
+<label>Éclairage<select id="light"><option value="">Tous</option></select></label>
+<label>Couleur<select id="color"><option value="">Toutes</option></select></label>
+<label>Répartition<select id="split"><option value="">Toutes</option></select></label>
+<small id="count" aria-live="polite"></small>
+</div>
+<p id="status" role="status">Lecture des images…</p>
+<div id="gallery"></div>
+<footer id="pages" hidden><button id="prev">← Précédent</button><span id="page"></span><button id="next">Suivant →</button></footer>
+</section>
+<section id="results" hidden>
+<div class="row">
+<div><div class="hint">Exactitude sur le jeu de test</div><div class="score" id="score">—</div></div>
+<button id="choose">Importer un fichier JSON</button><input type="file" id="file" accept=".json" hidden>
+</div>
+<p id="source" role="status">Aucun résultat chargé. Importez le fichier results.json exporté depuis Colab.</p>
+<div id="charts" hidden>
+<article class="box"><h2>Matrice de confusion</h2><p>Lignes réelles et colonnes prédites. Chaque case indique le nombre d’images.</p><table id="matrix"></table></article>
+<article class="box"><h2>Exactitude en validation</h2><p id="epochs"></p><svg id="curve" viewBox="0 0 440 240" role="img" aria-label="Exactitude en validation par époque"></svg></article>
+</div>
+</section>
+</main>
+<dialog id="preview" aria-labelledby="title">
+<div class="row"><strong id="title"></strong><button id="close">Fermer ×</button></div>
+<img id="zoom" alt="">
+<code id="path"></code><p id="detail"></p>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names={cube:'Cube',cylinder:'Cylindre',sphere:'Sphère',neutral:'Neutre',warm:'Chaud',cool:'Froid',soft:'Doux',side:'Latéral',coral:'Corail',azure:'Azur',jade:'Jade',amber:'Ambre',violet:'Violet',train:'Entraînement',val:'Validation',test:'Test'};
+const fr=k=>Object.hasOwn(names,k)?names[k]:k;
+const base='../temp/dataset/';
+const keys=['label','light','color','split'];
+const num=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+const pct=x=>num.format(x*100)+' %';
+let rows=[],page=0,perPage=12,filtered=[];
+function element(tag,text,cls){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  if(cls)el.className=cls;
+  return el;
+}
+function tab(show){
+  $('results').hidden=!show;
+  $('explorer').hidden=show;
+  $('browse').setAttribute('aria-pressed',String(!show));
+  $('metrics').setAttribute('aria-pressed',String(show));
+}
+$('browse').onclick=()=>tab(false);
+$('metrics').onclick=()=>tab(true);
+$('close').onclick=()=>$('preview').close();
+function enlarge(r){
+  $('title').textContent=[r.label,r.color,r.light].map(fr).join(' · ');
+  $('zoom').alt=$('title').textContent;
+  $('zoom').src=base+r.path;
+  $('path').textContent=r.path;
+  $('detail').textContent=fr(r.split)+' · Pose '+r.pose_id+' · Échelle '+num.format(Number(r.scale));
+  $('preview').showModal();
+}
+function render(){
+  const total=Math.ceil(filtered.length/perPage);
+  $('count').textContent=filtered.length+' / '+rows.length+' images';
+  $('status').textContent=filtered.length?'':'Aucune image pour ces filtres.';
+  $('gallery').replaceChildren();
+  for(const r of filtered.slice(page*perPage,(page+1)*perPage)){
+    const b=element('button','','tile'),img=new Image();
+    img.alt=[r.label,r.light,r.color].map(fr).join(' · ');
+    img.src=base+r.path;
+    const caption=element('span','','row');
+    caption.append(element('strong',fr(r.label)),element('span',fr(r.light)+' · '+fr(r.split),'hint'));
+    b.append(img,caption);
+    b.onclick=()=>enlarge(r);
+    $('gallery').append(b);
+  }
+  $('pages').hidden=total<2;
+  $('page').textContent='Page '+(page+1)+' / '+total;
+  $('prev').disabled=page===0;
+  $('next').disabled=page>=total-1;
+}
+function filter(){
+  page=0;
+  filtered=rows.filter(r=>keys.every(k=>!$(k).value||$(k).value===r[k]));
+  render();
+}
+for(const [id,delta] of [['prev',-1],['next',1]]){
+  $(id).onclick=()=>{page+=delta;render();$('explorer').scrollIntoView()};
+}
+async function load(){
+  try{
+    const resp=await fetch(base+'manifest.csv',{cache:'no-store'});
+    if(!resp.ok)throw Error();
+    // The generator emits plain, comma-free numeric fields and identifiers.
+    const [header,...lines]=(await resp.text()).trim().split(/\r?\n/);
+    const fields=header.split(',');
+    rows=lines.map(line=>{
+      const values=line.split(',');
+      return Object.fromEntries(fields.map((k,i)=>[k,values[i]]));
+    });
+    if(!rows.length||rows.some(r=>!/^((train|val|test)\/(cube|sphere|cylinder)\/\d+\.jpg)$/.test(r.path)))throw Error();
+    rows.sort((a,b)=>Number(a.pose_id)-Number(b.pose_id)||a.label.localeCompare(b.label));
+    for(const k of keys){
+      for(const v of new Set(rows.map(r=>r[k])))$(k).add(new Option(fr(v),v));
+      $(k).onchange=filter;
+    }
+    filter();
+  }catch(e){
+    $('status').textContent='Jeu de données introuvable ou incomplet. Générez les images dans temp/dataset/ puis ouvrez /dashboard/ avec le serveur HTTP local.';
+  }
+}
+load();
+function plot(values){
+  const svg=$('curve');
+  svg.replaceChildren();
+  function draw(tag,attrs,text=''){
+    const node=document.createElementNS(svg.namespaceURI,tag);
+    for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    node.textContent=text;
+    svg.append(node);
+  }
+  for(const n of [0,25,50,75,100]){
+    const y=205-1.9*n;
+    draw('line',{x1:52,x2:420,y1:y,y2:y,stroke:'#324457'});
+    draw('text',{x:44,y:y+4,fill:'#9db1c8','text-anchor':'end','font-size':12},n+' %');
+  }
+  if(!values.length)return;
+  const points=values.map((v,i)=>[52+368*i/Math.max(1,values.length-1),205-v*190]);
+  draw('polyline',{points:points.join(' '),fill:'none',stroke:'#65e4ce','stroke-width':3});
+  points.forEach(([x,y],i)=>{
+    draw('circle',{cx:x,cy:y,r:3,fill:'#65e4ce'});
+    if(i%Math.ceil(values.length/10)===0)draw('text',{x,y:226,fill:'#9db1c8','text-anchor':'middle','font-size':12},i+1);
+  });
+}
+function report(d,source){
+  const {classes,confusion,accuracy,history=[]}=d;
+  const fraction=x=>Number.isFinite(x)&&x>=0&&x<=1;
+  if(!fraction(accuracy)||classes.length!==3||confusion.length!==3||
+     !confusion.every(row=>row.length===3&&row.every(n=>Number.isInteger(n)&&n>=0))||
+     !history.every(h=>fraction(h.val_accuracy)))throw Error();
+  const table=$('matrix');
+  table.replaceChildren();
+  const head=table.insertRow();
+  head.append(element('th',''),...classes.map(c=>element('th',fr(c))));
+  confusion.forEach((row,i)=>{
+    const tr=table.insertRow(),sum=row.reduce((a,b)=>a+b,0);
+    tr.append(element('th',fr(classes[i])));
+    row.forEach((n,j)=>{
+      const td=tr.insertCell();
+      td.textContent=n;
+      td.style.background='rgba('+(i===j?'27,143,128':'183,74,72')+','+(.08+.63*n/Math.max(sum,1))+')';
+    });
+  });
+  $('score').textContent=pct(accuracy);
+  $('epochs').textContent=history.length?'Meilleure valeur '+pct(Math.max(...history.map(h=>h.val_accuracy)))+' sur '+history.length+' époque(s).':'Historique indisponible.';
+  plot(history.map(h=>h.val_accuracy));
+  $('source').textContent=source;
+  $('charts').hidden=false;
+}
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{report(JSON.parse(await file.text()),file.name)}
+  catch{ $('source').textContent='Résultats illisibles. Vérifiez le format du fichier JSON.';$('score').textContent='—';$('charts').hidden=true }
+};
+fetch('../temp/results.json',{cache:'no-store'}).then(async r=>{
+  if(r.ok&&!$('file').files.length)report(await r.json(),'temp/results.json');
+}).catch(()=>{$('source').textContent='Résultats locaux indisponibles. Importez le fichier JSON de Colab.'});
+</script>
+</html>

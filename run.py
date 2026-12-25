@@ -7,7 +7,7 @@ import sys
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
-parser.add_argument("mode", choices=["demo", "smoke", "full", "low"], default="demo", nargs="?")
+parser.add_argument("mode", choices=["demo", "smoke", "full", "low", "studio", "dataset"], default="demo", nargs="?")
 parser.add_argument("--gpu", action="store_true", help="Log system-wide NVIDIA usage")
 options = parser.parse_args()
 mode = options.mode
@@ -20,9 +20,13 @@ if not exe:
 env = dict(os.environ, PANOPTES_RUN=mode,
            PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
 args = [str(exe), "--mode=realtime", "--stdout", "--stderr"]
-if mode != "demo":
+if mode not in ("demo", "studio"):
     args += ["--batch"]
 world = root / "simulation/worlds/panoptes.wbt"
+if mode in ("studio", "dataset"):
+    world = world.with_name("studio.wbt")
+if mode == "dataset":
+    args[1] = "--mode=fast"
 if mode == "low":
     scene = world.read_text(encoding="utf8")
     world = world.with_name("panoptes-low.wbt")
