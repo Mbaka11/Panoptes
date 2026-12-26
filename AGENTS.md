@@ -18,3 +18,6 @@
 
 - Write all repository content, documentation, code comments, interfaces and published results in English only. Use French for conversation with the user.
 - Keep the main thread focused on decisions, coordination and review. Delegate long or parallelizable work to Claude Code Opus 5.6 through tools/opus.ps1 with medium effort by default or high for complex tasks. Report task names and outcomes in the main thread. Treat the tabletop bench and toy vehicle as optional experiments, not project requirements.
+## Workstreams
+
+- Keep learning materials available for independent study. Do not make reading notebooks or completing exercises a prerequisite for engineering work. Progress on authorized, reversible implementation and verification independently, reporting measured results and unresolved decisions.

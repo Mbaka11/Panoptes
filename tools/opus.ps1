@@ -1,12 +1,14 @@
 #Requires -Version 7.2
 param(
- [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual','observatory','lighting')]
+ [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual','observatory','lighting','stream','stream_tests')]
  [string[]]$Tasks = @('01','02','03','04','park','science'),
  [ValidateRange(1,6)][int]$Parallelism = 3,
  [ValidateSet('medium','high')][string]$Effort = 'medium'
 )
 $ErrorActionPreference = 'Stop'
 $missions = @{
+ 'stream' = 'Write only Python source, no fences, for a StreamStats class. API: stats=StreamStats(); stats.add(sequence, now) receives integer >=0 and strictly increasing monotonic seconds. stats.report(now) returns JSON dict keys frames (unique deliveries), duplicates, skipped (forward gaps), resets (sequence decrease counts new delivery), fps (unique intervals / elapsed from first unique to last unique), max_gap_ms (between unique deliveries), stalled (true if at least 1.0 second since last unique or no samples). Zero values for unmeasurable rates. Pure stdlib, constant memory, clear readable under 65 lines. Only diagnose camera transport.'
+ 'stream_tests' = 'Return only Python unittest source no fences, import StreamStats from stream_stats. API stats=StreamStats(); stats.add(sequence, now) receives integer >=0 and strictly increasing monotonic seconds. stats.report(now) returns JSON dict keys frames (unique deliveries), duplicates, skipped (forward gaps), resets (sequence decrease counts new delivery), fps (unique intervals / elapsed from first unique to last unique), max_gap_ms (between unique deliveries), stalled (true if at least 1.0 second since last unique or no samples). Zero for unmeasurable rates. Cover duplicates not refreshing stale timer, gap, restart, recovery, 20 fps. Under 55 lines.'
  'observatory' = 'Review the interaction design of a local agent monitor with a particle constellation, task inspector, chronological replay and a second layout by time. Suggest three concrete checks to keep real task records distinct from decoration and playback. English, 75 words maximum.'
  'lighting' = 'Design a concise classroom experiment on a frozen synthetic park image. Compare raw grayscale mean absolute difference and mean-normalized difference when dimming the same frame globally vs adding a local shadow. Specify a numerical control and limitations. No object localization. 110 words maximum.'
  'visual' = 'Create an inline SVG icon for a polished agent network dashboard brand. A geometric orbital eye with a central iris, white and electric lavender on transparent background, legible at 36px, viewBox 0 0 40 40. Use only svg, circle, path, ellipse; no scripts, no external resources. Return just SVG.'

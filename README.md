@@ -20,6 +20,23 @@ New-Item -ItemType File -Path temp/park/stop -Force
 
 The command to regenerate the six MP4s is `.\.venv\Scripts\python.exe run.py record`. The vehicles follow predefined trajectories. The frame rate shown in the live view measures image production by the controller. The browser may display fewer.
 
+## Live camera transport check
+
+While the park is running, use a second terminal to check both JPEG views and the simulated clock.
+
+~~~powershell
+.venv/Scripts/python.exe tools/check_stream.py --seconds 10
+.venv/Scripts/python.exe -m unittest discover -s tests -p test_stream_stats.py
+~~~
+
+The probe writes the latest result to temp/park/stream.json. It counts new sequence numbers after decoding both views. Polling faster than Webots produces duplicate reads. Sequence gaps indicate snapshots missed by this client, which do not necessarily imply a camera fault. The check fails on a read error, a simulated clock mismatch, a sequence reset, fewer than two frames or an observed stall of one second. This is a transport check, not an inference benchmark.
+
+One ten-second daylight run delivered 187 unique pairs at 18.72 pairs/s with a 94 ms maximum interval, 361 duplicate polls and no sequence gaps. With Webots stopped, the probe reported zero frames and returned exit code 1.
+
+## Optional learning materials
+
+The following exercises are independent of the engineering checks.
+
 ## Lighting experiment
 
 Run `.venv/Scripts/python.exe -m http.server 8767 --bind 127.0.0.1 --directory dashboard/park` from the project root. Open [Light or motion?](http://127.0.0.1:8767/lighting.html) to compare global dimming and a local shadow on a single frozen Webots frame.
