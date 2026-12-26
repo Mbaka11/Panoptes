@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panoptes | Inspection report</title>
+<style>
+body{margin:4vh auto;max-width:1140px;padding:0 4%;background:#091119;color:#eef7f8;font:16px/1.5 system-ui}
+h1{font:40px Georgia,serif;margin:10px 0}small,output{font:14px monospace;color:#a3c6d6}
+section{display:flex;flex-wrap:wrap;align-items:center;gap:24px;justify-content:space-between}
+table,article{background:#12212c;border:1px solid #304756;border-radius:12px;padding:15px}
+th,td{padding:6px 11px;text-align:center;font-weight:400}th{color:#b7cdda}
+td{background:#1b3040;border-radius:4px}b{font-size:32px}.ok{color:#7feaca}.bad{color:#ffa479}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:24px 0}
+select{background:#13212c;padding:8px;color:inherit;border-radius:6px;border:1px solid #394953}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:15px}
+img{display:block;width:100%;margin-bottom:8px;border-radius:6px}article{max-width:340px}
+@media(max-width:510px){th,td{padding:3px;font-size:12px}}
+</style>
+<small>PANOPTES / WEBOTS / STATIC STUDIO</small>
+<h1>Shape inspection</h1>
+<section><div><b id="score"></b><p id="status"></p><output id="speed"></output></div>
+<table><caption>Rows are actual classes. Columns are predictions.</caption><thead><tr><th>Actual</th><th>Cube</th><th>Sphere</th><th>Cylinder</th></tr></thead><tbody></tbody></table></section>
+<p>100 matched triplets · 320 × 240 RGB · CPU prediction only. Acceptance requires 80% overall and 70% recall in each class.</p>
+<nav><select id="result" aria-label="Result"><option>Errors first</option><option>Errors only</option><option>All in order</option></select>
+<select id="label" aria-label="Actual class"><option value="">All classes</option></select>
+<select id="light" aria-label="Lighting"><option value="">All lighting</option></select><output id="count"></output></nav>
+<main></main>
+<script>
+const [summary,rows]=__DATA__, $=id=>document.getElementById(id)
+$('score').textContent=summary.correct+' / 300 · '+(summary.correct/3).toFixed(1)+'%'
+$('status').textContent=summary.passed?'Acceptance passed':'Acceptance failed'
+$('status').className=summary.passed?'ok':'bad'
+$('speed').textContent='Median '+summary.median_ms+' ms · P95 '+summary.p95_ms+' ms'
+for(const [name,counts] of Object.entries(summary.confusion)){
+ const tr=document.querySelector('tbody').insertRow()
+ tr.insertCell().textContent=name
+ for(const [guess,value] of Object.entries(counts)){
+  const td=tr.insertCell();td.textContent=value;td.className=guess===name?'ok':value?'bad':''
+ }
+}
+for(const field of ['label','light'])for(const v of new Set(rows.map(r=>r[field])))$(field).add(new Option(v,v))
+const error=r=>r.predicted!==r.label
+function render(){
+ const mode=$('result').selectedIndex
+ const filtered=rows.filter(r=>(mode!==1||error(r))&&['label','light'].every(k=>!$(k).value||$(k).value===r[k]))
+ if(!mode)filtered.sort((a,b)=>Number(error(b))-Number(error(a)))
+ $('count').textContent=filtered.length+' frames · '+filtered.filter(error).length+' errors'
+ document.querySelector('main').replaceChildren(...filtered.map(r=>{
+ const card=document.createElement('article'),img=new Image(),sub=document.createElement('small'),line=document.createElement('div')
+ img.loading='lazy';img.src=String(r.id).padStart(3,'0')+'.png';img.alt=r.color+' '+r.label
+ sub.textContent='#'+r.id+' / '+r.color+' / '+r.light
+ line.textContent=r.label+' → '+r.predicted;line.className=error(r)?'bad':'ok'
+ card.append(img,sub,line);return card
+ }))
+}
+document.querySelector('nav').onchange=render;render()
+</script></html>

@@ -1,5 +1,34 @@
 # Panoptes
 
+## V0.4 · Static inspection in Webots
+
+[Engineering specification and results (PDF)](docs/specification/system.pdf) · [LaTeX](docs/specification/system.tex) · [Qualification evidence](docs/specification/evidence/qualification.csv) · [Initial failed batch](docs/specification/evidence/baseline.csv)
+
+The simulator renders one stationary solid at a time. A CPU classifier reads only RGB pixels. An independent evaluator compares predictions with the scene record after the simulator closes. On the reference workstation the final run scored **294/300**, and a second pass reproduced every prediction and RGB hash. This evidence covers the synthetic studio only.
+
+![Sphere](docs/specification/figures/000.png) ![Cylinder](docs/specification/figures/001.png) ![Cube](docs/specification/figures/002.png)
+
+On Windows with Webots R2027a and uv installed, start in the repository root. Skip the first line if the Python 3.11 environment already exists.
+
+~~~powershell
+uv venv --python 3.11 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements-park.txt
+.venv/Scripts/python.exe run.py inspect
+~~~
+
+Open the printed file URL to review the 300 original images. The HTML page works offline with the images next to it. Filter by actual class, light preset or errors. Each run creates a unique temp/inspection-* directory. To rebuild its report, pass the directory to tools/studio_report.py. Run the offline tests with the following command.
+
+~~~powershell
+.venv/Scripts/python.exe -m unittest discover -s tests -p "test_*.py"
+~~~
+
+### Design package
+
+- [Assembly BOM](hardware/assembly/bom.csv) · [Parametric CAD source](hardware/mechanical/source/studio.py) · [Stage STEP](hardware/mechanical/step/ST00-A.step) · [Individual solids](hardware/mechanical/step/) · [STL meshes](hardware/mechanical/stl/)
+- Run .venv-cad/Scripts/python.exe hardware/mechanical/source/studio.py in the optional CadQuery environment described below. The 1:12 stage and three specimens are digital reference geometry. See pages 6–7 of the specification for dimensions, assembly order and outstanding hardware decisions.
+- The optional USB comparison uses the host computer directly. No PCB or purchase is required for the virtual test.
+
+
 ## V0.3 · The park
 
 The [offline player](dashboard/park/index.html) opens the six videos in the media folder. Both views show the same crossing under three lighting conditions. See the [note on video understanding](docs/03-vision.md) for the observation questions.

@@ -1,0 +1,13 @@
+id,revision,item,quantity,scope,width_or_diameter_mm,height_mm,status,notes
+ST00,A,Stage assembly,1,optional scaled reference,153,17.5,digital,Assembly STEP only - do not count twice
+ST01,A,Lower disc,1,stage,148.333,10,digital,Center under ST02
+ST02,A,Accent disc,1,stage,146.833,1.5,digital,Thin cosmetic layer
+ST03,A,Outer rim,1,stage,153,4.333,digital,Maximum footprint
+ST04,A,Top surface,1,stage,151,1.667,digital,Matte surface proposed
+SP01,A,Cube,1,alternative specimen,50,50,digital,Use one specimen at a time
+SP02,A,Sphere,1,alternative specimen,50,50,digital,Needs separate restraint for physical tests
+SP03,A,Cylinder,1,alternative specimen,50,50,digital,Place upright
+PM01,A,Gray card holder,1,optional accessory,64,11,digital,32 mm depth - 2.4 mm nominal slot
+CAM01,,Fixed USB UVC camera,1,physical comparison,,,unselected,Confirm supported OS focus video mode and tripod interface
+SUP01,,Desktop tripod,1,physical comparison,,,unselected,Check footprint rated load and mounting interface
+USB01,,USB data cable,1,physical comparison,,,unselected,Prefer included cable if suitable

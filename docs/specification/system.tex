@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{helvet,tikz,graphicx}
+\usepackage[margin=19mm]{geometry}
+\renewcommand\familydefault{\sfdefault}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\definecolor{ink}{HTML}{102934}
+\definecolor{sea}{HTML}{006D68}
+\definecolor{sun}{HTML}{FFBC45}
+\definecolor{ice}{HTML}{EAF3F4}
+\newcommand{\head}[3]{\textbf{PANOPTES \hfill\textcolor{sea}{#1}}\par
+\rule{\linewidth}{1pt}\par\vspace{7mm}
+{\fontsize{27}{31}\selectfont\bfseries #2\par}\vspace{3mm}
+{\large #3\par}\vspace{7mm}}
+\newcommand{\foot}[1]{\vfill{\small\bfseries\color{sea}#1\par}\smallskip
+\rule{\linewidth}{.5pt}\par{\small PS--04 \quad / \quad ENGINEERING SPECIFICATION \hfill REV. A \quad / \quad 0\thepage}\newpage}
+\newcommand{\boxnote}[2]{\par\bigskip\begingroup\setlength\fboxsep{4mm}\colorbox{ice}{\parbox{.94\linewidth}{\raggedright\textbf{\color{sea}#1}\par\smallskip #2}}\endgroup\par}
+\newcommand{\itemrow}[3]{\par\medskip\begin{minipage}[t]{.12\linewidth}\colorbox{sun}{\strut\bfseries\ #1\ }\end{minipage}\begin{minipage}[t]{.86\linewidth}\raggedright\textbf{#2}\par\smallskip #3\end{minipage}\par\smallskip}
+\newcommand{\photo}[2]{\begin{minipage}{.318\linewidth}\includegraphics[width=\linewidth]{figures/#1.png}\par\smallskip\small\textbf{#1}\quad #2\end{minipage}}
+\newcommand{\heading}[1]{\par\bigskip{\large\bfseries #1}\par\medskip}
+\begin{document}\color{ink}
+\head{01 \quad / \quad SYSTEM BOUNDARY}{Embedded vision test environment}{Release 0.4 \quad / \quad Desktop simulation and evidence package}
+\photo{000}{Sphere}\hfill\photo{001}{Cylinder}\hfill\photo{002}{Cube}
+\heading{What this release must demonstrate}
+A fixed virtual camera supplies a new RGB image to a classifier inside Webots. The program records its answer before an independent scoring script compares it with the scene definition. An engineer can reproduce the batch, inspect each failure and check whether a change improved the result.
+\boxnote{Release decision \hfill SIMULATION PASS}{The selected model classified 294 of 300 frames correctly. A repeat reproduced all 300 frame hashes and predictions on the same workstation. Six errors are shown on page 5.}
+\heading{What remains open}
+This is one static inspection task within a larger embedded vision project. It tests the software path from a simulated camera to an auditable decision. It does not demonstrate general scene understanding, continuous motion analysis, physical camera accuracy or embedded performance. The park stream is a separate transport test.
+\heading{Document map}
+02 \quad Requirements and architecture\par
+03 \quad Installation and execution\par
+04 \quad Evaluation and acceptance\par
+05 \quad Failure review\par
+06 \quad Mechanical reference and exploded view\par
+07 \quad Physical interfaces and commissioning
+\foot{No hardware purchase or lesson completion is required for this release.}
+\head{02 \quad / \quad REQUIREMENTS}{Inputs, decisions and evidence}{A frame is the only input to the prediction function.}
+\begin{center}\begin{tikzpicture}[box/.style={draw=sea,rounded corners=2pt,fill=ice,minimum width=4.4cm,minimum height=1.45cm,align=center,font=\small\bfseries},line width=.9pt]
+\node[box] (a) at (0,0) {Webots supervisor\\Seeded scene};
+\node[box] (b) at (5.5,0) {Fixed camera\\320 × 240 RGB};
+\node[box] (c) at (11,0) {CPU classifier\\One label};
+\node[box] (d) at (0,-2.4) {Scene truth\\Case ID and label};
+\node[box,fill=sea,text=white] (e) at (5.5,-2.4) {Offline evaluator\\HTML and JSON};
+\node[box] (f) at (11,-2.4) {Predictions\\ID, hash and time};
+\foreach \s/\t in {a/b,b/c,c/f,f/e,d/e}{\draw[->,sea] (\s)--(\t);}
+\draw[->,dashed,ink] (a)--(d);
+\end{tikzpicture}\end{center}
+\itemrow{R1}{Repeatable inputs}{Use Webots R2027a with a 10 ms basic step. Hold the camera fixed and render a single stationary solid. Allow two simulation steps after each update. Save lossless RGB evidence.}
+\itemrow{R2}{Balanced trials}{Sample 100 configurations. Each includes one cube, sphere and cylinder in randomized order. Hold the camera, pose, finish and illumination constant within each triplet. Test each of 25 color and light combinations 12 times.}
+\itemrow{R3}{Separate prediction and scoring}{The predictor accepts pixels only. Save a case number, predicted class, inference duration and SHA-256 of RGB bytes. Keep the expected label in a separate file. This is an interface boundary within a shared controller process.}
+\itemrow{R4}{Fail visibly}{Reject missing frames, invalid dimensions, blank or duplicate inputs, inconsistent IDs, missing triplets and inconsistent configuration fields. Preserve failed batches in separate directories.}
+\itemrow{R5}{Report class-level quality}{Require at least 240 correct predictions overall and at least 70 out of 100 in every class. These are project screening thresholds for this release. A lower score is a recorded negative result.}
+\foot{An independent script scores the saved records after Webots exits.}
+\head{03 \quad / \quad OPERATIONS}{Build and run}{Windows workstation \quad / \quad Start in the repository root}
+\itemrow{01}{Prepare the software}{Install Webots R2027a and uv. Use the standard Windows Webots location or set the WEBOTS\_HOME environment variable to its installation directory. The reference run used Python 3.11.17 and Pillow 13.0.0.}
+\boxnote{PowerShell \hfill First setup}{\small\ttfamily uv venv --python 3.11 .venv\par
+uv pip install --python .venv/Scripts/python.exe -r requirements-park.txt}
+\itemrow{02}{Check the input package}{Keep data/studio.zip in the project. The controller verifies its checksum before fitting the model. The archive contains 315 training images, 60 validation images and 75 reserved test images. Leave the archive unchanged.}
+\itemrow{03}{Start the unattended batch}{The launcher opens the studio minimized. Sensor acquisition remains enabled. A new output directory protects prior runs. The application exits after the last case.}
+\boxnote{PowerShell \hfill Standard run}{\ttfamily .venv/Scripts/python.exe run.py inspect}
+\itemrow{04}{Review and reproduce}{Open the printed review.html file in a browser. Filter by class or lighting, or select Errors only. Keep the PNG files beside the page. Run again and compare the RGB hashes and predicted labels in predictions.json. Timing may vary.}
+\itemrow{05}{Interpret the return code}{Zero indicates acceptance. The evaluator returns 2 for a valid batch below threshold. Other failures require checking logs and input integrity before interpreting scores.}
+\boxnote{Optional GPU log}{Append \texttt{--gpu} on NVIDIA systems with \texttt{nvidia-smi}. The readings include all workloads on the device. The classifier runs on the CPU.}
+\foot{The procedure runs locally after installation. No Colab session is required.}
+\head{04 \quad / \quad QUALIFICATION}{What passed and what failed}{One fixed camera, three classes and one synthetic world}
+\heading{Baseline \hfill 268 / 300 \quad FAIL}
+Seed 47131. A weighted vote over five neighbors used a 4 × 4 grid with eight orientation bins per cell. Only 68 of 100 cubes were classified correctly. All 32 missed cubes were called cylinders. Both other classes scored 100 out of 100.
+\heading{Selection \hfill 58 / 60 validation frames}
+We compared 24 configurations using the archived validation split. The chosen descriptor downsamples to 64 × 64 grayscale pixels, pools gradient magnitudes into nine orientation bins over the whole image and uses the closest training example. The original archive test split was not used to select a variant.
+\heading{Fresh batch \hfill 294 / 300 \quad PASS}
+Seed 47132. Counts are grouped by actual class. Each row totals 100.
+\begin{center}\renewcommand{\arraystretch}{1.55}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrr}
+\hline
+Actual & Cube & Sphere & Cylinder & Recall\\\hline
+Cube & \textbf{95} & 2 & 3 & 95\%\\
+Sphere & 0 & \textbf{100} & 0 & 100\%\\
+Cylinder & 1 & 0 & \textbf{99} & 99\%\\\hline
+\end{tabular*}\end{center}
+\boxnote{Inference only \hfill 300 calls per run}{First pass \hfill median 2.883 ms \quad 95th percentile 4.476 ms\par
+Repeat \hfill median 2.459 ms \quad 95th percentile 4.166 ms\par\smallskip
+Time starts after RGB conversion and ends when the class is returned. Rendering, disk writes and model preparation are excluded.}
+\heading{Interpretation}
+All 300 repeat hashes and labels matched. Triplets share a pose, so the batch contains 100 distinct configurations. The baseline and final batches used different seeds. Their score difference is descriptive, not a controlled estimate of improvement. No result here establishes physical camera accuracy.
+\foot{Evidence files \quad baseline.csv \quad / \quad qualification.csv}
+\head{05 \quad / \quad REVIEW}{All six errors}{Frame ID \quad / \quad Actual class to predicted class}
+\photo{073}{Cube to cylinder}\hfill\photo{123}{Cylinder to cube}\hfill\photo{225}{Cube to cylinder}
+\par\bigskip
+\photo{238}{Cube to cylinder}\hfill\photo{252}{Cube to sphere}\hfill\photo{264}{Cube to sphere}
+\heading{What to inspect}
+Five of six errors involve a cube. Three errors occur under side lighting. These examples alone cannot establish the cause. The classifier pools gradients across the frame, including the background, and discards their spatial arrangement.
+\boxnote{Review procedure}{Select Errors only in the local report. Note the frame ID and compare the other two frames in the same triplet. For example, 072, 073 and 074 share the same configuration. Compare the same class under other lights before proposing a change.}
+\heading{Rules for the next experiment}
+Retain these examples as regression cases. Use the validation split for model changes. Freeze the next model and criteria before collecting a fresh qualification set. Compare competing versions on identical inputs and report per-class results.
+\foot{The six PNGs are original Webots sensor frames. No annotations were added.}
+\head{06 \quad / \quad MECHANICAL REFERENCE}{Exploded stage assembly}{ST00-A \quad / \quad Scale 1:12 of the nominal Webots geometry}
+\begin{center}
+\begin{tikzpicture}[line join=round,draw=ink]
+\draw[dashed,sea] (0,-1.4)--(0,8.4);
+\foreach \y/\r/\h/\col/\name/\size in {0/3.6/.66/ink/ST01/148.33 × 10.00,2.15/3.56/.13/sun/ST02/146.83 × 1.50,4.35/3.72/.32/sea/ST03/153.00 × 4.33,6.65/3.66/.14/ice/ST04/151.00 × 1.67}{
+\begin{scope}[shift={(0,\y)}]
+\path[draw,fill=\col!72!ink] (-\r,0) arc[start angle=180,end angle=360,x radius=\r cm,y radius=.84cm] --(\r,\h) arc[start angle=360,end angle=180,x radius=\r cm,y radius=.84cm]--cycle;
+\draw[fill=\col!65!white] (0,\h) ellipse[x radius=\r cm,y radius=.84cm];
+\draw[sea,thick] (3.2,\h)--(4.3,\h) node[right,text=ink,align=left]{\textbf{\name-A}\\\small \size\ mm};
+\end{scope}}
+\draw[<->,sea,thick] (-4.4,-.25)--(-4.4,7.1) node[midway,left,rotate=90,anchor=south]{\small 17.50 mm assembled};
+\end{tikzpicture}
+\end{center}
+\itemrow{01}{Identify the parts}{Match each ID to hardware/assembly/bom.csv. Dimensions above give diameter and thickness in millimeters. The illustration expands the gaps and thicknesses for readability. Use the STEP solids for exact geometry.}
+\itemrow{02}{Check the stack digitally}{Place the four discs on the same axis in ascending order, with touching faces. The largest outside diameter is 153 mm. The top face is 17.50 mm above the lower face of ST01. No fasteners or joints have been specified.}
+\itemrow{03}{Choose one specimen}{SP01 is a 50 mm cube, SP02 a 50 mm diameter sphere and SP03 a cylinder of diameter and height 50 mm. The virtual scene also varies scale. A physical sphere needs a suitable restraint.}
+\boxnote{Release state \hfill DIGITAL ONLY}{CadQuery sources, individual STEP and STL exports and a four-solid STEP assembly are included. Printing, flatness, surface finish and retention remain unverified.}
+\foot{The reference assembly is optional. It is not a manufacturing release.}
+\head{07 \quad / \quad PHYSICAL COMPARISON}{Interfaces and commissioning}{Future work \quad / \quad No camera or embedded board selected}
+\begin{center}
+\begin{tikzpicture}[box/.style={draw=ink,fill=ice,minimum width=4.2cm,minimum height=1.4cm,align=center,font=\small\bfseries},line width=.9pt]
+\node[box] (s) at (0,0) {SP01 to SP03\\One specimen};
+\node[box] (c) at (5.6,0) {CAM01\\Fixed USB camera};
+\node[box] (p) at (11.2,0) {Existing PC\\Capture adapter};
+\node[box] (m) at (5.6,-2.3) {SUP01\\Desktop tripod};
+\draw[dashed,->,sea] (s)--(c) node[midway,above,font=\scriptsize]{Optical};
+\draw[->,sea] (c)--(p) node[midway,above,font=\scriptsize]{USB01};
+\draw[sea] (m)--(c) node[midway,right,font=\scriptsize]{Mechanical interface};
+\end{tikzpicture}
+\end{center}
+\itemrow{A}{Before ordering}{Check UVC support, available capture modes, minimum focus distance, field of view, tripod load rating and mounting interface. Measure the desk footprint and routed USB cable length. Confirm that the stage fits the image with a visible border.}
+\itemrow{B}{Prepare the optional bench}{Use a stable surface and diffuse lighting. Secure the cable with slack and check the frame after tightening the tripod. Log focus, gain, white balance and exposure. If using PM01-A, measure the rigid card before using its 2.4 mm slot.}
+\itemrow{C}{Integrate the source}{Develop and test the USB adapter separately. Verify RGB channel order, dimensions and frame timestamps. Document any resizing. Disconnect and reconnect the camera to verify an explicit interruption and recovery.}
+\itemrow{D}{Qualify independently}{Freeze the physical test protocol before capture. Collect a separate balanced batch, retain the original frames and compare class-level results with the studio. Record changes in background and exposure. Do not apply synthetic pass status to hardware.}
+\boxnote{Electrical scope}{A standard USB camera can connect directly to the PC. No custom PCB, Gerber package or soldered assembly is specified. Embedded deployment requires a separate review of power, cooling and driver support.}
+\foot{Pending evidence \quad Physical photos, measured fit and real camera results}
+\end{document}

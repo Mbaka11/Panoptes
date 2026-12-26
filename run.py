@@ -7,7 +7,7 @@ import sys
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
-parser.add_argument("mode", choices=["demo", "smoke", "full", "low", "studio", "dataset", "park", "record"], default="demo", nargs="?")
+parser.add_argument("mode", choices=["demo", "smoke", "full", "low", "studio", "dataset", "park", "record", "inspect"], default="demo", nargs="?")
 parser.add_argument("--gpu", action="store_true", help="Log system-wide NVIDIA usage")
 options = parser.parse_args()
 mode = options.mode
@@ -23,12 +23,14 @@ args = [str(exe), "--mode=realtime", "--stdout", "--stderr"]
 if mode not in ("demo", "studio"):
     args += ["--batch"]
 world = root / "simulation/worlds/panoptes.wbt"
-if mode in ("studio", "dataset"):
+if mode in ("studio", "dataset", "inspect"):
     world = world.with_name("studio.wbt")
 if mode in ("park", "record"):
     world = world.with_name("park.wbt")
     args += ["--minimize", "--no-rendering"]
-if mode in ("dataset", "record"):
+if mode == "inspect":
+    args += ["--minimize", "--no-rendering"]
+if mode in ("dataset", "record", "inspect"):
     args[1] = "--mode=fast"
 if mode == "low":
     scene = world.read_text(encoding="utf8")
@@ -38,6 +40,9 @@ if mode == "low":
 args.append(str(world))
 out = root / "temp"
 out.mkdir(exist_ok=True)
+if mode == "inspect":
+    import tempfile
+    env["PANOPTES_BATCH"] = tempfile.mkdtemp(prefix="inspection-", dir=out)
 monitor = None
 if options.gpu:
     query = "timestamp,utilization.gpu,memory.used,power.draw,temperature.gpu"
@@ -47,6 +52,8 @@ if options.gpu:
             stdout=log, creationflags=subprocess.CREATE_NO_WINDOW)
 try:
     code = subprocess.call(args, cwd=exe.parent, env=env)
+    if not code and mode == "inspect":
+        code = subprocess.call([sys.executable, str(root / "tools/studio_report.py"), env["PANOPTES_BATCH"]])
     if not code and mode == "record":
         code = subprocess.call([sys.executable, str(root / "tools/encode_park.py")])
     sys.exit(code)

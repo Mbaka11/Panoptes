@@ -92,9 +92,13 @@ if __name__ == "__main__":
     camera = supervisor.getDevice("camera")
     step_ms = int(supervisor.getBasicTimeStep())
     camera.enable(step_ms)
-    if os.environ.get("PANOPTES_RUN") == "dataset":
+    if os.environ.get("PANOPTES_RUN") in ("dataset", "inspect"):
         try:
-            generate(supervisor, camera, step_ms)
+            if os.environ["PANOPTES_RUN"] == "inspect":
+                from inspection import inspect_studio
+                inspect_studio(supervisor, camera, step_ms, LIGHTS, COLORS, CLASSES)
+            else:
+                generate(supervisor, camera, step_ms)
         except Exception:
             traceback.print_exc()
             supervisor.simulationQuit(1)
