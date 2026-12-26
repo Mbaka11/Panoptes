@@ -11,7 +11,7 @@ uv pip install --python .venv/Scripts/python.exe -r requirements-park.txt
 .\.venv\Scripts\python.exe run.py park
 ~~~
 
-Ouvrir [le direct local](http://127.0.0.1:8765/). Dans un second terminal, lancer les contrôles puis arrêter la scène.
+Ouvrir [le direct local](http://127.0.0.1:8765/). Le bouton Monochrome agit sur la caméra principale. Figer la vue suspend l’affichage pendant que la simulation continue. Le diagnostic mesure le gris moyen avant compression. Voir le [cahier des charges et les plans](docs/05-banc-observation.md). Dans un second terminal, lancer les contrôles puis arrêter la scène.
 
 ~~~powershell
 .\.venv\Scripts\python.exe tests/check_park.py

@@ -1,5 +1,6 @@
 """Two fixed sensors, identical passes in three weather presets."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import base64
 import io
 import json
 import os
@@ -9,7 +10,7 @@ import time
 import traceback
 
 from controller import Supervisor
-from PIL import Image
+from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "temp" / "park"
@@ -30,6 +31,12 @@ class Handler(BaseHTTPRequestHandler):
         route = self.path.split("?")[0]
         if route == "/":
             mime, data = "text/html; charset=utf-8", PAGE.read_bytes()
+        elif route == "/pair" and snapshot:
+            pair = snapshot
+            status = json.loads(pair["/status"][1])
+            for name in ("camera", "overview"):
+                status[name] = base64.b64encode(pair["/" + name][1]).decode("ascii")
+            mime, data = "application/json", json.dumps(status).encode()
         elif route in snapshot:
             mime, data = snapshot[route]
         else:
@@ -105,12 +112,19 @@ def simulate(robot, record):
             if record:
                 image.save(OUT / current / f"{name}-{frame:03}.jpg", quality=94)
             else:
+                if name == "camera":
+                    brightness = ImageStat.Stat(image.convert("L")).mean[0]
                 buf = io.BytesIO()
                 image.save(buf, "JPEG", quality=85)
                 packet["/" + name] = ("image/jpeg", buf.getvalue())
         n += 1
         if not record:
-            status = dict(weather=current, frame=frame, fps=round(n/(time.monotonic()-start), 1))
+            status = dict(
+                weather=current, frame=frame, sequence=n - 1,
+                simulation_ms=round(robot.getTime() * 1000),
+                brightness=round(brightness, 2),
+                fps=round(n / (time.monotonic() - start), 1),
+            )
             packet["/status"] = ("application/json", json.dumps(status).encode())
             snapshot = packet
 

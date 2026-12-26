@@ -1,11 +1,13 @@
 #Requires -Version 7.2
 param(
- [ValidateSet('01','02','03','04','park','science')]
+ [ValidateSet('01','02','03','04','park','science','environment','architecture')]
  [string[]]$Tasks = @('01','02','03','04','park','science'),
  [ValidateRange(1,6)][int]$Parallelism = 3
 )
 $ErrorActionPreference = 'Stop'
 $missions = @{
+ 'environment' = 'Rédige en Markdown français un protocole de réception du banc virtuel civil de Panoptes. Webots R2027a, parc, bus et voiture jouets, deux caméras fixes 640x360 à 20 Hz, 160 images, trois ambiances day gold fog. Proposition de mode diagnostic monochrome et mesure de luminosité moyenne sur caméra fixe, référence de simulation cachée à analyse image. Tests concrets de synchronisation des vues, changement ambiance, pause et reprise, limites pour passage à une webcam. 450 mots maximum, aucun résultat inventé.'
+ 'architecture' = 'Écris un cahier des charges de construction en français pour une station de bureau fixe autonome de mesure de luminosité sur maquette intérieure. Caméra USB UVC sur mini trépied, PC Windows Ryzen 5600X RTX 3060 Ti 32 Go existant puis option kit Jetson Orin Nano Super. Aucun actionneur. Budget plafond hypothétique 1000 CAD. Plans fonctionnel et physique Mermaid, alimentation, stockage, vérifications avant achat, nomenclature avec plafonds proposés sans prix inventé, montage sans impression 3D, réception testable et risques. 800 mots maximum. Aucun identifiant personnel.'
  '01' = 'Vision classique. Gradients spatiaux et variation temporelle de luminosité sur texture synthétique immobile dont seul éclairage varie. Expérience NumPy, graphique, limites de interprétation du mouvement apparent.'
  '02' = 'CNN. Compare convolution dense et séparable en profondeur pour textures synthétiques. PyTorch, calcul des paramètres et MAC, vérifier et visualiser les activations. Référence MobileNet.'
  '03' = 'Vision Transformers. Comparer VideoMAE et V-JEPA 2 en théorie avec liens arxiv 2203.12602 et 2506.09985. Démo PyTorch autonome du masquage par tubes sur vidéo synthétique de couleurs. Limites.'
