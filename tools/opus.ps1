@@ -1,12 +1,13 @@
 #Requires -Version 7.2
 param(
- [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual','lighting')]
+ [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual','observatory','lighting')]
  [string[]]$Tasks = @('01','02','03','04','park','science'),
  [ValidateRange(1,6)][int]$Parallelism = 3,
  [ValidateSet('medium','high')][string]$Effort = 'medium'
 )
 $ErrorActionPreference = 'Stop'
 $missions = @{
+ 'observatory' = 'Review the interaction design of a local agent monitor with a particle constellation, task inspector, chronological replay and a second layout by time. Suggest three concrete checks to keep real task records distinct from decoration and playback. English, 75 words maximum.'
  'lighting' = 'Design a concise classroom experiment on a frozen synthetic park image. Compare raw grayscale mean absolute difference and mean-normalized difference when dimming the same frame globally vs adding a local shadow. Specify a numerical control and limitations. No object localization. 110 words maximum.'
  'visual' = 'Create an inline SVG icon for a polished agent network dashboard brand. A geometric orbital eye with a central iris, white and electric lavender on transparent background, legible at 36px, viewBox 0 0 40 40. Use only svg, circle, path, ellipse; no scripts, no external resources. Return just SVG.'
  'dashboard' = 'Propose a simple English UI layout for a local agent monitor showing the coordinator and parallel Opus assignments with animated directional arrows and brief/result previews. Cover idle and failed states, accessible motion, and private data. 120 words maximum.'

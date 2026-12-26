@@ -1,223 +1,269 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panoptes · Agent network</title>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panoptes · Agent Observatory</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090a10;color:#f1f2fc;font:14px "Segoe UI",system-ui,sans-serif;--edge:#272936;--dim:#989eb6;--violet:#bbadff;--mint:#64e4c4}
-button,select{color:inherit;background:#191b26;border:1px solid #303342;border-radius:9px;font:inherit;padding:9px 13px;cursor:pointer}
-button:hover,select:hover,button:focus-visible{border-color:#9384ee;background:#242438}button:disabled{opacity:.5;cursor:default}
-header,.row,.toolbar,.bar,.foot,.brand{display:flex;align-items:center;gap:12px}header,.bar,.foot{justify-content:space-between}
-header{height:73px;padding:0 3.2vw;border-bottom:1px solid var(--edge);background:#0e0f17}.brand{font-size:19px;font-weight:650;letter-spacing:-.6px}
-.brand span{font-size:14px;color:#afb2c9;font-weight:400;letter-spacing:0;border-left:1px solid #373947;padding-left:19px;margin-left:8px}
-main{padding:24px 3.2vw 20px;max-width:1900px;margin:auto}
-h1,h2,p{margin:0}h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;font-weight:600}h2{font-size:16px;font-weight:600}
-.mono,time,small,.tag{font:12px Consolas,monospace;letter-spacing:.3px;color:var(--dim)}
-#live,.tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:5px 9px;border-radius:20px;color:var(--mint);background:#102522;border:1px solid #20403b}
-#live:before,.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
-#live.replay,.tag.running{color:var(--violet);background:#251f42;border-color:#4c4075}
-#live.off,.tag.failed{color:#ffa48a;background:#321e26;border-color:#633944}
-.metrics{gap:22px;color:var(--dim);font-size:13px}.metrics b{font:600 18px Consolas,monospace;color:#fff;margin-right:5px}.metrics span+span{border-left:1px solid var(--edge);padding-left:22px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,420px);gap:18px;margin-top:20px;height:max(565px,calc(100dvh - 211px))}
-.panel{background:#10121c;border:1px solid var(--edge);border-radius:17px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
-#scene{position:relative;flex:1;isolation:isolate;background:radial-gradient(ellipse at center,#201b4070,transparent 67%),radial-gradient(#292b40 .85px,transparent 1px) center/21px 21px,#0d0f19}
-#scene:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0d0f19,transparent 21%,transparent 80%,#0d0f19)}
-canvas,#nodes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#nodes button{pointer-events:auto}
-#core{position:absolute;top:calc(48% + var(--radius,76px) + 19px);left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:19px;font-weight:600;text-shadow:0 1px 5px #090813}
-#core small{display:block;color:#b9a9ff;font-size:10px;letter-spacing:2px;margin-top:5px}
-.node{position:absolute;transform:translate(-50%,-50%);padding:13px 15px;width:clamp(158px,22%,205px);border-radius:13px;text-align:left;background:linear-gradient(125deg,#1e2030,#151723);border-color:#37394d;box-shadow:0 10px 35px #0004;transition:border-color .2s,box-shadow .2s}
-.node:hover{box-shadow:0 0 26px #a895ff33;border-color:#ad9aff}.node.active{border-color:#a48aff;box-shadow:0 0 24px #986cff38}
-.node b{display:block;font-size:16px;font-weight:600;text-transform:capitalize;margin:9px 0}
-.node .row{gap:7px;font-size:12px;color:#c6c9d9}.node small{margin-left:auto;font-size:10px}
-.star{display:inline-block;width:18px;height:18px;background:repeating-conic-gradient(#ff9674 0 13deg,transparent 13deg 30deg);border-radius:50%;transform:rotate(8deg)}
-.tag{padding:0;background:none!important;border:none;font:12px "Segoe UI",sans-serif}
-#mapTop{position:absolute;inset:18px 20px auto;z-index:2}.mapLabel{font:11px Consolas,monospace;color:#beb4e7;letter-spacing:1.5px}
-#mapTop button{padding:5px 9px;font-size:12px}#empty{position:absolute;bottom:14%;width:100%;text-align:center;color:var(--dim)}
-.toolbar{min-height:74px;border-top:1px solid var(--edge);padding:12px 18px;background:#131520;justify-content:space-between}
-#play{background:#baacff;color:#17112c;font-weight:650;border:none;white-space:nowrap}#play:hover{background:#d4caff}
-#caption{flex:1;text-align:center;color:#b6bbd0;font-size:13px}#speed{padding:8px}
-aside .bar{padding:19px 18px 14px}.tabs{display:flex;gap:5px;padding:0 16px 16px;border-bottom:1px solid var(--edge)}.tabs button{background:none;color:var(--dim);font-size:13px;border-color:transparent;padding:6px 12px}.tabs button[aria-pressed=true]{color:#d5caff;background:#28233e;border-color:#453967}
-#events{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#383b50 transparent}
-.event{position:relative;display:grid;grid-template-columns:32px 1fr;gap:12px;width:100%;text-align:left;border:none;border-radius:0;background:none;padding:15px 17px}
-.event:after{content:"";width:1px;height:calc(100% - 32px);position:absolute;left:33px;top:47px;background:#2a2d40}.event:last-child:after{display:none}
-.icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--mint);background:#13302e;font:20px system-ui}
-.out .icon{background:#282242;color:var(--violet)}.event b{font-size:14px;font-weight:550}.event p{margin:5px 0;color:#b6bbce;font-size:13px}.event time{font-size:11px}
-aside footer{border-top:1px solid var(--edge);padding:15px 18px;color:var(--dim);font-size:12px}
-.foot{margin-top:14px;color:var(--dim);font-size:12px}
-dialog{width:min(620px,92vw);padding:24px;color:inherit;background:#141623;border:1px solid #41445d;border-radius:18px}dialog::backdrop{background:#050610bf;backdrop-filter:blur(4px)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 "Segoe UI",sans-serif;max-height:28vh;overflow:auto;color:#d9dcec}
-dialog p{color:var(--dim);margin:12px 0 22px}dialog small{color:var(--violet)}
-@media(max-width:1050px){.layout{grid-template-columns:1fr;height:auto}.panel:first-child{height:630px}aside{height:420px}}
-@media(max-width:620px){header{height:60px}.brand span,#clock,.foot span:last-child{display:none}main{padding-top:14px}main>.bar{align-items:start;flex-direction:column}.layout{margin-top:12px}.node{width:43%;padding:9px}.node b{font-size:14px;margin:4px 0}.node .row{font-size:11px}.node small{font-size:9px}.toolbar{flex-wrap:wrap;padding:10px}.panel:first-child{height:610px}#caption{order:3;flex-basis:100%}.metrics{gap:10px}.metrics span+span{padding-left:10px}#mapTop{inset:12px 12px auto}.mapLabel{font-size:10px}#core{font-size:16px}}
+*{box-sizing:border-box}body{margin:0;color:#dee7eb;background:#040608;font:14px/1.5 "Segoe UI",sans-serif;--rule:#98bace30;--sky:#9fe6ff;--amber:#ffb45e;--green:#8ce5bc;--dim:#94a5af;color-scheme:dark}
+header,footer,.row,nav,.line,.group{display:flex;align-items:center;gap:14px}
+header,footer,.line{justify-content:space-between}
+body{display:grid;grid-template-rows:76px 1fr 100px;height:100dvh;min-height:640px}
+header,footer{margin:0 2.3vw;border-bottom:1px solid var(--rule)}
+h1,h2,p{margin:0}h1,h2{font:normal 32px Georgia,serif;letter-spacing:-1px}
+small,time,.data,button,select{font:12px/1.4 Consolas,monospace;color:var(--dim)}
+small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.6px}
+button,select{background:transparent;border:1px solid transparent;color:#bdcad0;cursor:pointer;padding:8px 10px;border-radius:3px}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#9fe6ff0c;color:var(--sky);border-color:#9fe6ff50}
+button:disabled{opacity:.35;cursor:default}select{background:#0b1014;border-color:var(--rule)}
+.brand{color:var(--sky)}.brand h1{color:white}.brand small{border-left:1px solid var(--rule);padding-left:15px}
+#live{color:var(--green);letter-spacing:1px}#live:before{content:"● ";text-shadow:0 0 10px currentColor}
+main{position:relative;isolation:isolate;min-height:0;background:radial-gradient(ellipse at 46% 48%,#0a1a24,transparent 56%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#field{position:absolute;inset:0 clamp(310px,24vw,425px) 0 clamp(185px,15vw,270px);touch-action:none;cursor:grab}
+#field:active{cursor:grabbing}
+#controls,aside{position:absolute;top:4%;background:#070b0ee8;border:1px solid var(--rule);padding:18px;backdrop-filter:blur(10px)}
+#controls{left:2.3vw;width:clamp(154px,12.5vw,225px)}
+aside{right:2.3vw;width:clamp(280px,21vw,385px);max-height:92%;overflow:auto;scrollbar-width:thin;scrollbar-color:#33505c transparent}
+hr{border:0;border-top:1px solid var(--rule);margin:17px 0}
+.line{margin:10px 0;gap:6px}.key{font:12px Consolas,monospace}.key:before{content:"●";margin-right:8px;color:var(--c);text-shadow:0 0 9px var(--c)}
+#controls button{display:block;width:100%;text-align:left;padding:7px 5px;margin:4px 0}
+input{width:100%;accent-color:var(--sky);cursor:pointer}
+.node,#hub{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.node{padding:0;width:32px;height:32px;border-radius:50%;border:1px solid var(--c);color:var(--c);background:#05090dbb;box-shadow:0 0 18px color-mix(in srgb,var(--c) 25%,transparent)}
+.node:before{content:'';display:block;border-radius:50%;width:10px;height:10px;margin:auto;background:currentColor;box-shadow:0 0 12px currentColor}
+.node[aria-pressed=true]{outline:1px solid var(--c);outline-offset:5px;color:var(--c);background:#071216}
+.node span,#hub span{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);text-shadow:0 1px 4px black;color:#e8eff3;font:15px "Segoe UI",sans-serif}
+.node small,#hub small{font-size:10px;letter-spacing:.8px;margin-top:4px;color:var(--c)}
+#hub{pointer-events:none;--c:var(--sky)}#hub span{font:23px Georgia,serif}
+#help{position:absolute;bottom:12px;left:2.3vw;pointer-events:none}
+#title{font-size:27px;margin:12px 0 5px}#id{color:var(--sky)}#tabs{margin:16px 0 0;gap:6px}
+pre{font:13px/1.6 "Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd7dd;margin:12px 0}
+#record{margin-top:8px;max-width:100%;width:100%}
+#phase{position:absolute;top:3%;left:46%;transform:translateX(-50%);color:var(--amber);pointer-events:none}
+footer{border-top:1px solid var(--rule);border-bottom:0}#play{border-color:#88d2f370;color:var(--sky);min-width:110px}
+#rail{flex:1;min-width:0}#ticks{height:36px;position:relative;margin:0 5px}
+#ticks:before{content:'';position:absolute;top:50%;width:100%;height:1px;background:var(--rule)}
+.tick{position:absolute;padding:0;top:0;height:100%;width:12px;transform:translateX(-50%)}
+.tick:after{content:'';display:block;width:2px;height:15px;margin:auto;background:var(--c)}
+.tick[aria-pressed=true]:after{height:29px;box-shadow:0 0 8px var(--c)}
+#rail .line{margin:0}#rail time{font-size:11px}
+@media(max-width:1100px){#field{left:1%;right:305px;top:72px;bottom:36px}#controls{display:flex;align-items:center;gap:8px;top:10px;width:auto;padding:4px 8px}#controls hr,#controls small,#controls .zoom,#controls #reset{display:none}#controls .line{margin:0}#controls button{width:auto}.brand small,#clock{display:none}#phase{top:auto;bottom:8px;left:40%}#help{display:none}}
+@media(max-width:780px){body{height:auto;display:block}header{height:auto;padding:12px 0;flex-wrap:wrap;gap:6px}header nav{order:3;width:100%}h1{font-size:25px}main{padding:540px 12px 12px}#field{right:1%;top:64px;bottom:auto;height:435px}aside{position:relative;inset:auto;width:100%;max-height:390px}#phase{top:510px;bottom:auto;width:100%;left:50%;text-align:center}#controls{font-size:11px;gap:6px}#controls .key{font-size:10px}.key:before{margin-right:3px}#controls #motion{font-size:10px}footer{padding:14px 0;flex-wrap:wrap}#rail{order:3;flex-basis:100%}.node span{font-size:12px}#hub span{font-size:18px}.node small{font-size:9px}#rail small{font-size:9px}}
+[hidden]{display:none!important}
 </style>
-<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36" fill="none">
-  <ellipse cx="20" cy="20" rx="17.5" ry="7.5" stroke="#A77BFF" stroke-width="1.8" transform="rotate(-35 20 20)"/>
-  <path d="M3 20C7.5 12.5 13.2 9 20 9s12.500 3.500 17 11c-4.500 7.500-10.200 11-17 11S7.500 27.500 3 20Z" stroke="#FFFFFF" stroke-width="2.200" stroke-linejoin="round"/>
-  <circle cx="20" cy="20" r="6.500" stroke="#A77BFF" stroke-width="2.200"/>
-  <circle cx="20" cy="20" r="3" fill="#FFFFFF"/>
-  <circle cx="34.300" cy="10" r="2.400" fill="#A77BFF"/>
-  <circle cx="5.700" cy="30" r="2.400" fill="#FFFFFF"/>
-</svg> Panoptes <span>Agent monitor</span></div><div class="row"><time id="clock"></time><span id="live" role="status">Connecting</span></div></header>
-<main><div class="bar"><h1>Agent network</h1><div class="metrics row"><span><b id="active">0</b>Running</span><span><b id="done">0</b>Completed</span><span><b id="failed">0</b>Stopped</span></div></div>
-<div class="layout">
-<section class="panel">
-<div id="scene">
-<div class="bar" id="mapTop"><span class="mapLabel" id="mode">NETWORK VIEW</span><div class="row"><button id="page" hidden>Next</button><button id="motion">Pause motion</button></div></div>
-<canvas aria-hidden="true"></canvas><div id="core">Astra 6.3<small>COORDINATOR</small></div>
-<div id="nodes"></div><div id="empty"></div>
-</div>
-<div class="toolbar"><button id="play">▶ Replay latest</button><span id="caption"></span><select aria-label="Replay speed" id="speed"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select></div>
-</section>
-<aside class="panel"><div class="bar"><h2>Activity</h2><small id="count"></small></div>
-<div class="tabs"><button aria-pressed="true">All</button><button aria-pressed="false">Briefs</button><button aria-pressed="false">Replies</button></div>
-<div id="events"></div><footer>Open an event to inspect its brief and reply.</footer></aside></div>
-<div class="foot"><span>Local only · Opus launcher · 2s refresh</span><span id="sync"></span></div></main>
-<dialog id="detail"><div class="bar"><h2 id="title"></h2><button id="close">Close</button></div>
-<p id="meta"></p><small>ASTRA → OPUS / BRIEF</small><pre id="brief"></pre><small>OPUS → ASTRA / REPLY</small><pre id="reply"></pre></dialog>
+<header><div class="row brand"><svg width="42" height="42" viewBox="-21 -21 42 42" stroke="currentColor" fill="none"><circle r="16"/><ellipse rx="20" ry="8" transform="rotate(-32)"/><circle r="4" fill="currentColor"/><path d="M0-21V-11M0 11V21M-21 0H-11M11 0H21"/></svg><h1>Panoptes</h1><small>Agent observatory</small></div>
+<nav><button id="orbit" aria-pressed="true">01 / Constellation</button><button id="chrono" aria-pressed="false">02 / Chronology</button></nav>
+<div class="row"><time id="clock"></time><small id="live">Connecting</small></div></header>
+<main><canvas aria-hidden="true"></canvas>
+<div id="field"><div id="hub"><span>Astra 6.3<small>Coordinator</small></span></div><div id="nodes"></div></div>
+<div id="controls"><small>Assignments</small>
+<div class="line"><span class="key" style="--c:var(--amber)">Running</span><b id="active">0</b></div>
+<div class="line"><span class="key" style="--c:var(--green)">Done</span><b id="done">0</b></div>
+<div class="line"><span class="key" style="--c:#ff7382">Stopped</span><b id="failed">0</b></div>
+<hr><small>View</small><button id="motion">Pause motion</button><button id="reset">Reset view</button>
+<label class="zoom"><small>Scale</small><input aria-label="Scale" id="zoom" type="range" min="70" max="115" value="100"></label><hr><button id="page" hidden>Next</button></div>
+<small id="phase"></small><span id="help" class="data">Drag to rotate · Select a glowing core to inspect</span>
+<aside><div class="line"><small>Inspector</small><span id="id" class="data"></span></div>
+<select aria-label="Assignment" id="record"></select><h2 id="title">Waiting for tasks</h2>
+<div class="data" id="meta"></div><hr>
+<div class="line"><small>Status</small><span id="state"></span></div>
+<div class="line"><small>Started</small><time id="start"></time></div>
+<div class="line"><small>Duration</small><time id="duration"></time></div>
+<nav id="tabs"><button id="brief" aria-pressed="true">Brief ↗</button><button id="reply" aria-pressed="false">Reply ↙</button></nav>
+<pre id="text"></pre><small id="limit"></small></aside></main>
+<footer><div class="group"><button id="play">▷ Replay</button><select id="speed" aria-label="Replay speed"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select></div>
+<div id="rail"><div class="line"><small>Event sequence</small><small id="count"></small></div><div id="ticks"></div><div class="line"><time id="first"></time><time id="last"></time></div></div>
+<div class="data" id="sync">Local · 2s refresh</div></footer>
 <script>
-const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
-const el=(tag,text,cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
-const stamp=x=>new Date(x).toLocaleTimeString('en-GB')
-const duration=r=>Math.max(0,Math.round(((r.end?Date.parse(r.end):Date.now())-Date.parse(r.start))/1000))+'s'
-const labels={'01':'Lighting','02':'Convolutions','03':'Video','04':'Compression',visual:'Visual identity',dashboard:'Dashboard',park:'Park simulation',science:'Research'}
-const nameOf=r=>labels[r.task]||r.task
-let rows=[],visible=[],filter='All',page=0,online=false,replay=null,phase=0,timer,selected=null
-let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,W,H,R,T=0,last=0
-const arrivals=new Map()
-async function read(url){const res=await fetch(url,{signal:AbortSignal.timeout(5000)});if(!res.ok)throw Error();return res.json()}
-async function show(r){
- selected=r.id;$('title').textContent=nameOf(r)+' / Opus 5.6'
- $('meta').textContent=r.state+' · '+r.effort+' effort · '+r.id.slice(0,8)+' · '+new Date(r.start).toLocaleString('en-GB')+' · 4,000 character previews'
- $('brief').textContent='Loading…';$('reply').textContent=''
- if(!$('detail').open)$('detail').showModal()
- try{const d=await read('/details/'+r.id)
- if(selected!==r.id)return
- $('brief').textContent=d.brief||'No brief recorded.'
- $('reply').textContent=d.result||'No reply recorded.'
- }catch{$('brief').textContent='Preview unavailable.'}
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),field=$('field')
+const color=s=>s==='Completed'?'#8ce5bc':s==='Running'?'#ffb45e':'#ff7382'
+const stamp=d=>new Date(d).toLocaleTimeString('en-GB'),date=d=>new Date(d).toLocaleString('en-GB')
+const name=r=>({visual:'Visual identity',park:'Park simulation',observatory:'Observatory','01':'Lighting','02':'Convolutions','03':'Video','04':'Compression'}[r.task]||r.task[0].toUpperCase()+r.task.slice(1))
+const button=(id,yes)=>$(id).setAttribute('aria-pressed',yes)
+let rows=[],events=[],layout='orbit',selected='',tab='brief',detail={},page=0,angle=0,drag=null,zoom=1
+let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches,online=false,playing=false,index=0,timer,pending=null,version='',request=0
+let W,H,X,Y,w,h,radius,hub,points=[],time=0,last=0
+const arrival=new Map(),get=async url=>{const res=await fetch(url,{signal:AbortSignal.timeout(5000)});if(!res.ok)throw Error();return res.json()}
+const current=()=>rows.find(r=>r.id===selected)
+function preview(){
+ button('brief',tab==='brief');button('reply',tab==='reply')
+ $('text').textContent=detail[tab]||detail.message||'No '+tab+' recorded.'
+ $('limit').textContent=detail[tab]?.length===4000?'Preview · 4,000 characters':''
 }
-$('close').onclick=()=>$('detail').close()
-$('detail').onclose=()=>selected=null
-function feed(){
- const logs=[]
+function elapsed(){
+ const r=current()
+ $('duration').textContent=!r||(!r.end&&r.state!=='Running')?'—':Math.max(0,Math.round(((r.end?Date.parse(r.end):Date.now())-Date.parse(r.start))/1000))+' s'
+}
+async function inspect(id,side='brief'){
+ const r=rows.find(t=>t.id===id)
+ if(!r)return
+ selected=id;tab=side;page=Math.floor(rows.indexOf(r)/6)
+ $('record').value=id;$('title').textContent=name(r);$('id').textContent=id.slice(0,8)
+ $('meta').textContent='Opus 5.6 · '+r.effort+' effort'
+ $('state').textContent=r.state;$('state').style.color=color(r.state)
+ $('start').textContent=date(r.start);elapsed()
+ detail={message:'Loading…'};preview();arrange()
+ const seq=++request
+ try{const data=await get('/details/'+id);if(seq===request)detail=data}
+ catch{if(seq===request)detail={message:'Preview unavailable.'}}
+ if(seq===request)preview()
+}
+function choose(id,side){if(playing)stop();inspect(id,side)}
+$('record').onchange=e=>choose(e.target.value)
+for(const key of ['brief','reply'])$(key).onclick=()=>choose(selected,key)
+function status(){
+ $('live').textContent=!online?'Offline':playing?'Replay':'Live'
+ $('live').style.color=!online?'#ff7382':playing?'var(--amber)':'var(--green)'
+ $('phase').textContent=playing?'Replay  /  '+stamp(events[index].at)+'  /  '+(tab==='brief'?'Brief sent':current().state==='Completed'?'Reply received':'Stopped')+(pending?' · Updates waiting':''):''
+ $('play').textContent=playing?'■ Stop':'▷ Replay'
+}
+function apply(next){
+ rows=next;events=[]
+ $('record').replaceChildren(...rows.map(r=>new Option(name(r)+' / '+r.id.slice(0,6),r.id)))
  for(const r of rows){
- if(filter!=='Replies')logs.push([r.start,r,'Brief sent'])
- if(r.end&&filter!=='Briefs'&&(filter==='All'||r.state==='Completed'))logs.push([r.end,r,r.state==='Completed'?'Reply received':r.state])
+ events.push({r,at:r.start,side:'brief'})
+ if(r.end)events.push({r,at:r.end,side:'reply'})
  }
- $('count').textContent=logs.length+' events'
- const events=logs.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([when,r,kind])=>{
- const out=kind==='Brief sent',n=el('button','','event'+(out?' out':'')),body=el('div'),top=el('div','','bar')
- top.append(el('b',kind),el('time',stamp(when)))
- body.append(top,el('p',nameOf(r)+' · '+r.id.slice(0,6)),el('small',out?'Astra → Opus 5.6':r.state==='Completed'?'Opus 5.6 → Astra  · '+duration(r):'Opus 5.6'))
- n.append(el('span',out?'↗':r.state==='Completed'?'↙':'!','icon'),body);n.onclick=()=>show(r);return n
- })
- $('events').replaceChildren(...events)
- if(!events.length)$('events').append(el('div','No events yet','event mono'))
-}
-for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{filter=b.textContent;for(const a of b.parentNode.children)a.setAttribute('aria-pressed',a===b);feed()}
-function render(){
- const running=rows.filter(r=>r.state==='Running'),done=rows.filter(r=>r.state==='Completed')
- $('active').textContent=running.length;$('done').textContent=done.length;$('failed').textContent=rows.length-running.length-done.length
- $('live').textContent=replay?'Replay':online?'Live':'Offline';$('live').className=replay?'replay':online?'':'off'
- $('mode').textContent=replay?'REPLAY / '+(phase===1?'BRIEF SENT':'REPLY RECEIVED'):'NETWORK VIEW'
- $('play').textContent=replay?'■ Stop replay':'▶ Replay latest';$('play').disabled=!done.length
- $('caption').textContent=replay?nameOf(replay)+' · '+(phase===1?'Astra → Opus':'Opus → Astra'):!online?'Server disconnected':running.length?'Tracking active assignments':'Idle · Waiting for new assignments'
- const all=[...running,...rows.filter(r=>r.state!=='Running')]
- const pages=Math.ceil(all.length/4);if(page>=pages)page=0
- $('page').hidden=!!replay||pages<2;$('page').textContent=(page+1)+' / '+pages+' →'
- visible=replay?[replay]:all.slice(page*4,page*4+4)
- $('nodes').replaceChildren(...visible.map(r=>{
- const active=r.state==='Running'||!!replay
- const n=el('button','','node'+(active?' active':'')),title=el('div','','row')
- title.append(el('i','','star'),el('span','Opus 5.6'),el('small',r.effort))
- const line=el('div','','bar')
- line.append(el('span',replay?(phase===1?'Brief':'Reply'):r.state,'tag '+(active?'running':r.state==='Completed'?'':'failed')),el('small',r.end||r.state==='Running'?duration(r):'—'))
- n.append(title,el('b',nameOf(r)),line);n.onclick=()=>show(r);return n
+ events.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
+ $('active').textContent=rows.filter(r=>r.state==='Running').length
+ $('done').textContent=rows.filter(r=>r.state==='Completed').length
+ $('failed').textContent=rows.filter(r=>!['Running','Completed'].includes(r.state)).length
+ $('count').textContent=events.length+' events'
+ $('first').textContent=events.length?date(events[0].at):'—';$('last').textContent=events.length?date(events.at(-1).at):'—'
+ $('ticks').replaceChildren(...events.map((e,i)=>{
+ const b=document.createElement('button');b.className='tick';b.style.left=100*i/Math.max(1,events.length-1)+'%'
+ b.style.setProperty('--c',e.side==='brief'?'#9fe6ff':color(e.r.state))
+ b.title=date(e.at)+' · '+name(e.r)+' · '+e.side;b.setAttribute('aria-label',b.title)
+ b.onclick=()=>choose(e.r.id,e.side);return b
  }))
- place()
+ $('play').disabled=!rows.length
+ if(rows.length)inspect(current()?.id||rows[0].id,current()?tab:'brief')
+ else{selected='';$('title').textContent='Waiting for tasks';for(const id of ['text','state','meta','start','duration','id','limit'])$(id).textContent='';arrange()}
 }
-function place(){
- W=canvas.clientWidth;H=canvas.clientHeight
- const d=Math.min(devicePixelRatio,2)
- canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0)
- R=Math.min(92,W*.11,H*.146);$('scene').style.setProperty('--radius',R+'px')
- const narrow=W<620
- for(const [i,n] of [...$('nodes').children].entries()){
- const x=narrow?26:17,y=narrow?24:26
- n.style.left=(i%2?100-x:x)+'%';n.style.top=(i>1?100-y:y)+'%'
+function advance(){
+ if(index>=events.length)return stop()
+ const e=events[index];inspect(e.r.id,e.side);status()
+ timer=setTimeout(()=>{index++;advance()},2200/Number($('speed').value))
+}
+function stop(){clearTimeout(timer);playing=false;if(pending){apply(pending);pending=null}status();paint()}
+$('play').onclick=()=>{if(playing)return stop();playing=true;index=0;advance()}
+$('speed').onchange=()=>{if(playing){clearTimeout(timer);advance()}}
+function arrange(){
+ const pages=Math.ceil(rows.length/6)
+ $('page').hidden=pages<=1;$('page').textContent=(page+1)+' / '+pages+' →'
+ points=rows.slice(page*6,page*6+6).map((r,i)=>{
+ const n=document.createElement('button');n.className='node';n.style.setProperty('--c',color(r.state));n.setAttribute('aria-pressed',r.id===selected)
+ const label=document.createElement('span'),sub=document.createElement('small')
+ label.textContent=name(r);sub.textContent='Opus · '+r.id.slice(0,5);label.append(sub);n.append(label)
+ n.onclick=()=>choose(r.id);return {n,r,i}
+ })
+ $('nodes').replaceChildren(...points.map(p=>p.n))
+ ;[...$('ticks').children].forEach((n,i)=>n.setAttribute('aria-pressed',events[i].r.id===selected&&events[i].side===tab))
+ position()
+}
+function position(){
+ if(!w)return
+ const chrono=layout==='chrono',mobile=w<520
+ radius=Math.min(w*.093,h*.104,92);hub=[w*.5,h*(chrono?.18:.47)]
+ const move=(n,x,y)=>{n.style.left=x+'px';n.style.top=y+'px'}
+ move($('hub'),...hub);$('hub').style.width=$('hub').style.height=radius*2+'px'
+ for(const p of points){
+ const a=angle+(p.i+.5)*Math.PI*2/points.length-Math.PI/2
+ p.x=chrono?w*(.23+.54*((points.length-1-p.i)%2)):hub[0]+Math.cos(a)*Math.max(1,w/2-(mobile?65:82))*zoom
+ p.y=chrono?h*(.36+.21*Math.floor((points.length-1-p.i)/2)):hub[1]+Math.sin(a)*(h*.34)*zoom
+ p.x=Math.max(62,Math.min(w-62,p.x));p.y=Math.max(30,Math.min(h-68,p.y))
+ move(p.n,p.x,p.y)
  }
  paint()
 }
-new ResizeObserver(place).observe($('scene'))
-$('page').onclick=()=>{page++;render()}
-function stop(){clearTimeout(timer);replay=null;render()}
-function advance(){timer=setTimeout(()=>{if(phase===2)return stop();phase=2;render();advance()},3000/Number($('speed').value))}
-$('play').onclick=()=>{
- if(replay)return stop()
- replay=rows.filter(r=>r.state==='Completed').sort((a,b)=>Date.parse(b.end)-Date.parse(a.end))[0]
- phase=1;render();advance()
+function size(){
+ const a=c.getBoundingClientRect(),b=field.getBoundingClientRect(),d=Math.min(devicePixelRatio,1.5)
+ W=a.width;H=a.height;X=b.x-a.x;Y=b.y-a.y;w=b.width;h=b.height
+ c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);position()
 }
-$('speed').onchange=()=>{if(replay){clearTimeout(timer);advance()}}
+new ResizeObserver(size).observe(field)
+for(const id of ['orbit','chrono'])$(id).onclick=()=>{
+ layout=id;button('orbit',id==='orbit');button('chrono',id==='chrono')
+ $('help').textContent=id==='orbit'?'Drag to rotate · Select a glowing core to inspect':'Oldest to newest on this page · Read left to right'
+ $('zoom').disabled=id==='chrono';position()
+}
+$('page').onclick=()=>choose(rows[((page+1)*6)% (Math.ceil(rows.length/6)*6)].id)
+$('zoom').oninput=e=>{zoom=e.target.value/100;position()}
+$('reset').onclick=()=>{angle=0;zoom=1;$('zoom').value=100;position()}
+field.onpointerdown=e=>{if(e.target!==field||layout!=='orbit')return;drag=[e.clientX,angle];field.setPointerCapture(e.pointerId)}
+field.onpointermove=e=>{if(drag){angle=drag[1]+(e.clientX-drag[0])*.007;position()}}
+field.onlostpointercapture=()=>drag=null
 function motion(){$('motion').textContent=moving?'Pause motion':'Resume motion';paint()}
 $('motion').onclick=()=>{moving=!moving;motion()}
-function dot(x,y,size,color){ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
-function paint(){
- if(!W)return
- const x=W/2,y=H*.48,t=T*.00036
- ctx.clearRect(0,0,W,H)
- for(const [i,n] of [...$('nodes').children].entries()){
- const r=visible[i],running=r.state==='Running',out=replay?phase===1:running,lit=replay||running||arrivals.get(r.id)>Date.now()
- const X=n.offsetLeft,Y=n.offsetTop,dx=X-x,dy=Y-y
- const color=out?'#b19aff':r.state==='Completed'?'#62e7cb':'#ef896e'
- const point=u=>[x+dx*u,y+dy*(1-Math.cos(Math.PI*u))/2]
- ctx.beginPath();for(let k=0;k<=80;k++)ctx.lineTo(...point(k/80))
- ctx.strokeStyle=color+(lit?'cc':'55');ctx.lineWidth=lit?2:1.35;ctx.stroke()
- const u=.51,[a,b]=point(u)
- ctx.save();ctx.translate(a,b);ctx.rotate(Math.atan2(dy*Math.PI/2,dx)+(out?0:Math.PI))
- ctx.beginPath();ctx.moveTo(-4,-4);ctx.lineTo(1,0);ctx.lineTo(-4,4);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();ctx.restore()
- if(lit&&moving){
- const p=T%1450/1450
- for(let j=18;j>=0;j--){const v=p-j*.008;if(v<0)continue;ctx.globalAlpha=1-j/19;dot(...point(out?v:1-v),3-j*.11,color)}
- ctx.globalAlpha=1
+let seed=314
+const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const stars=Array.from({length:1700},()=>[rand(),rand(),rand()])
+const dust=Array.from({length:2300},()=>[rand()*6.283,rand()*2-1,rand(),rand()])
+function dot(x,y,s,col){g.beginPath();g.arc(x,y,s,0,Math.PI*2);g.fillStyle=col;g.fill()}
+function cloud(x,y,r,col,num,k){
+ const glow=g.createRadialGradient(x,y,0,x,y,r*1.8)
+ glow.addColorStop(0,col+'50');glow.addColorStop(.52,col+'0d');glow.addColorStop(1,col+'00');dot(x,y,r*1.8,glow)
+ g.save();g.translate(x,y);g.rotate(-.42+k*.6);g.fillStyle=col
+ for(let i=0;i<num;i++){
+ const [a,z,b,d]=dust[i],q=a+time*.00021*(.3+b)+k
+ const s=r*(.3+.73*b*b)*(i%11===0?1.65:1),l=Math.sqrt(1-z*z),depth=Math.sin(q)*l
+ g.globalAlpha=(.5+depth*.37)*(.4+d*.6)
+ const u=s*l*Math.cos(q),v=s*(z*.6+depth*.33)
+ g.fillRect(u,v,d*1.35+.45,d*1.35+.45)
  }
+ g.globalAlpha=1
+ for(let j=0;j<3;j++){
+ g.beginPath();g.ellipse(0,0,r*(1.02+j*.17),r*(.39+j*.13),j*.32+time*.000045,0,Math.PI*2)
+ g.strokeStyle=col+'48';g.lineWidth=.65;g.stroke()
  }
- ctx.save();ctx.translate(x,y)
- const glow=ctx.createRadialGradient(0,0,0,0,0,R*1.95)
- glow.addColorStop(0,'#7058fa55');glow.addColorStop(.5,'#8c65ff38');glow.addColorStop(1,'#7f55ff00')
- dot(0,0,R*1.95,glow)
- for(const m of [1.14,1.28]){
- ctx.beginPath();ctx.arc(0,0,R*m,0,Math.PI*2);ctx.strokeStyle='#af91ff46';ctx.lineWidth=1;ctx.stroke()
- const angle=m===1.14?t*1.5:-t
- dot(Math.cos(angle)*R*m,Math.sin(angle)*R*m,2.4,'#cfbdff')
- }
- const ball=ctx.createRadialGradient(-.3*R,-.3*R,0,0,0,R)
- ball.addColorStop(0,'#7052ce');ball.addColorStop(.62,'#352684');ball.addColorStop(.92,'#5438ac');ball.addColorStop(1,'#b69bff')
- dot(0,0,R,ball)
- ctx.rotate(-.42)
- for(let j=0;j<35;j++){
- const lat=(j/34-.5)*Math.PI,rad=Math.cos(lat)
- for(let k=0;k<66;k++){
- const lon=k*Math.PI/33+t,depth=rad*Math.cos(lon)
- if(depth<0)continue
- const a=rad*Math.sin(lon),b=Math.sin(lat)+.095*Math.sin(3*lon+lat*5+t*2)*depth
- dot(a*R,b*R,(.65+depth*.62)*Math.min(1,R/55),'rgba(223,215,255,'+(.38+depth*.56)+')')
- }
- }
- ctx.restore()
+ g.restore()
 }
-function frame(now){if(moving&&now-last>32){T+=Math.min(60,now-last);last=now;paint()}requestAnimationFrame(frame)}
-motion();requestAnimationFrame(frame)
-setInterval(()=>{$('clock').textContent=stamp(Date.now());visible.forEach((r,i)=>{if(r.state==='Running')$('nodes').children[i].lastChild.lastChild.textContent=duration(r)})},1000)
+function paint(){
+ if(!hub)return
+ g.clearRect(0,0,W,H)
+ for(const [x,y,z] of stars){g.fillStyle=z>.95?'#b3e7ff86':'#88bfd43a';g.fillRect(x*W,y*H,z*1.5,z*1.5)}
+ g.save();g.translate(X,Y)
+ const [cx,cy]=hub
+ if(layout==='orbit'){
+ g.strokeStyle='#a5daf831';g.lineWidth=.7
+ for(const r of [.45,.69,1]){
+ g.setLineDash(r===1?[2,6]:[1,4]);g.beginPath();g.ellipse(cx,cy,Math.max(1,w/2-(w<520?65:82))*zoom*r,h*.34*zoom*r,0,0,Math.PI*2);g.stroke()
+ }
+ g.setLineDash([])
+ }
+ for(const p of points){
+ const focus=p.r.id===selected,lit=playing?focus:online&&(p.r.state==='Running'||arrival.get(p.r.id)>Date.now())
+ const out=lit?(playing?tab==='brief':p.r.state==='Running'):focus?tab==='brief':p.r.state==='Running',col=lit&&out?'#ffb45e':color(p.r.state)
+ const dx=p.x-cx,dy=p.y-cy,at=u=>[cx+u*dx-.12*dy*Math.sin(Math.PI*u),cy+u*dy+.12*dx*Math.sin(Math.PI*u)]
+ g.beginPath();for(let j=0;j<=60;j++)g.lineTo(...at(j/60))
+ g.strokeStyle=col+(lit?'e0':focus?'9a':'48');g.lineWidth=focus?1.4:.85;g.stroke()
+ if(lit||focus){
+ const [a,b]=at(.61),[u,v]=at(.62)
+ g.save();g.translate(a,b);g.rotate(Math.atan2(v-b,u-a)+(out?0:Math.PI))
+ g.beginPath();g.moveTo(-6,-4);g.lineTo(0,0);g.lineTo(-6,4);g.strokeStyle=col;g.stroke();g.restore()
+ }
+ if(lit&&moving)for(let j=0;j<24;j++){
+ const u=(time%1360)/1360-.006*j
+ if(u>0){g.globalAlpha=1-j/24;dot(...at(out?u:1-u),2.6-j*.08,col)}
+ }
+ g.globalAlpha=1
+ cloud(p.x,p.y,Math.min(42,radius*.63),col,focus?620:320,p.i+1)
+ }
+ cloud(cx,cy,radius,'#9fe6ff',2300,0);dot(cx,cy,4,'#edfbff');g.restore()
+}
+function frame(now){if(moving&&now-last>35){time+=Math.min(60,now-last);last=now;paint()}requestAnimationFrame(frame)}
+size();motion();requestAnimationFrame(frame)
+setInterval(()=>{$('clock').textContent=stamp(Date.now());elapsed()},1000)
 async function poll(){
  try{
- const next=await read('/tasks')
- $('sync').textContent='Last sync '+stamp(Date.now())
- if(!online||JSON.stringify(next)!==JSON.stringify(rows)){
- if(online)for(const r of next)if(r.state==='Completed'&&!rows.some(p=>p.id===r.id&&p.state===r.state))arrivals.set(r.id,Date.now()+3000)
- rows=next;online=true;page=0;render();feed()
- if(selected){const r=rows.find(v=>v.id===selected);if(r)show(r)}
+ const data=await get('/tasks'),key=JSON.stringify(data)
+ if(key!==version||!online){
+ if(online&&!playing)for(const r of data)if(r.state==='Completed'&&!rows.some(v=>v.id===r.id&&v.state===r.state))arrival.set(r.id,Date.now()+3000)
+ version=key;online=true
+ if(playing)pending=data;else apply(data)
  }
- }catch{online=false;rows=[];stop();feed()}
- setTimeout(poll,2000)
+ $('sync').textContent='Synced '+stamp(Date.now())
+ }catch{online=false;$('sync').textContent='Last known state'}
+ status();setTimeout(poll,2000)
 }
 poll()
 </script></html>

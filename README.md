@@ -47,7 +47,7 @@ uv pip install --python .venv-cad/Scripts/python.exe -r hardware/mechanical/requ
 
 ## Agent monitor
 
-Run `.venv/Scripts/python.exe tools/agent_monitor.py` from the repository root, then open [Agent monitor](http://127.0.0.1:8766/). This read-only local view polls every two seconds. Select a task to preview its brief and reply, or replay the latest completed exchange. The coordinator is a label. Only tasks recorded by the launcher below appear here. Keep the local previews private. Stop the server with Ctrl+C when running in a terminal.
+Run `.venv/Scripts/python.exe tools/agent_monitor.py` from the repository root, then open [Agent monitor](http://127.0.0.1:8766/). This read-only local view polls every two seconds. Inspired by the [Panoptes-Laplace cinematic explorer](https://github.com/Mbaka11/Panoptes-Laplace/tree/main/prototypes/explorer-cinematic), the observatory shows up to six assignments per page. Select a labeled core to inspect a brief or reply. Dust is decorative. Drag to rotate, switch to chronological order, or replay events in sequence at a fixed pace. The inspector shows the latest recorded task status. Live changes are queued during playback. The coordinator is a label. Only tasks recorded by the launcher below appear here. Keep the local previews private. Stop the server with Ctrl+C when running in a terminal.
 
 ## Delegation
 
