@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 5.1
 param([switch]$Watch)
 $root = Join-Path $PSScriptRoot '../temp/opus'
 do {
@@ -18,7 +18,7 @@ do {
             }
         } catch { return }
     })
-    if ($Watch) { Clear-Host }
+    if ($Watch -and ![Console]::IsOutputRedirected) { Clear-Host }
     if (!$rows.Count) { Write-Output 'No tracked Opus tasks yet.' }
     $rows | Sort-Object Started -Descending | Format-Table -AutoSize
     if ($Watch) { Start-Sleep -Seconds 2 }

@@ -43,7 +43,7 @@ uv pip install --python .venv-cad/Scripts/python.exe -r hardware/mechanical/requ
 
 ## Delegation
 
-From PowerShell 7.2 or later with Claude Code signed in, run for example `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. The default effort is `medium`. Use `-Effort high` for more demanding work. In a second PowerShell terminal, run `./tools/opus-status.ps1 -Watch` to monitor tasks launched by this script. Press Ctrl+C to stop watching. Each task uses the Claude quota and writes its draft to temp/opus. The launcher checks the reported model. The integration lead reviews the responses before adding them to the project.
+From PowerShell 7.2 or later with Claude Code signed in, run for example `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. The default effort is `medium`. Use `-Effort high` for more demanding work. In a second terminal using Windows PowerShell 5.1 or PowerShell 7, run `./tools/opus-status.ps1 -Watch` to monitor tasks launched by this script. Press Ctrl+C to stop watching. Each task uses the Claude quota and writes its draft to temp/opus. The launcher checks the reported model. The integration lead reviews the responses before adding them to the project.
 
 ## V0.1 · First experiment
 
