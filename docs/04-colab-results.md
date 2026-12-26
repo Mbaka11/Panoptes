@@ -1,6 +1,6 @@
 # Colab experiment results
 
-Tested version [0834f27](https://github.com/Mbaka11/Panoptes/commit/0834f27). All four notebooks were run on CPU in Google Colab. The figures describe one run on synthetic data.
+Tested version [aabcb91](https://github.com/Mbaka11/Panoptes/commit/aabcb91). All four notebooks were run on CPU in Google Colab. The figures describe one run on synthetic data.
 
 ## Lighting
 
@@ -20,13 +20,13 @@ Each duration measurement covers a batch of 500 examples on CPU, with a single P
 
 | Variant | Accuracy | Theoretical bytes | Median duration per batch |
 |---|---:|---:|---:|
-| Baseline | 83.4% | 10 252 | 113.8 µs |
-| Simulated INT8 | 83.6% | 2 964 | 114.9 µs |
-| 70% pruning | 70.4% | 3 752 | 113.5 µs |
-| Small network | 84.6% | 1 292 | 42.1 µs |
-| Distilled small network | 83.4% | 1 292 | 42.2 µs |
+| Baseline | 83.4% | 10 252 | 119.2 µs |
+| Simulated INT8 | 83.6% | 2 964 | 118.2 µs |
+| 70% pruning | 70.4% | 3 752 | 117.2 µs |
+| Small network | 84.6% | 1 292 | 42.8 µs |
+| Distilled small network | 83.4% | 1 292 | 42.9 µs |
 
-The notebook dequantizes the weights before computation and keeps dense operations after pruning. These two variants evaluate model degradation and potential storage. The small network actually reduces the size of the matrices and here divides the duration by about 2.7. An on-chip comparison would require hardware-specific measurements.
+The notebook dequantizes the weights before computation and keeps dense operations after pruning. These two variants evaluate model degradation and potential storage. The small network actually reduces the size of the matrices and here divides the duration by about 2.8. An on-chip comparison would require hardware-specific measurements.
 
 ## Webots checks
 

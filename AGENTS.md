@@ -17,3 +17,4 @@
 ## Language
 
 - Write all repository content, documentation, code comments, interfaces and published results in English only. Use French for conversation with the user.
+- Keep the main thread focused on decisions, coordination and review. Delegate long or parallelizable work to Claude Code Opus 5.6. Treat the tabletop bench and toy vehicle as optional experiments, not project requirements.
