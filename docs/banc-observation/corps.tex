@@ -1,0 +1,102 @@
+\input{figures/montage}
+\newcommand{\titre}[3]{\noindent{\bfseries PANOPTES\hfill\textcolor{sea}{#1}}\par
+\textcolor{ink}{\rule{\linewidth}{1.3pt}}\par\vspace{8mm}
+{\fontsize{27}{31}\selectfont\bfseries #2\par}\vspace{3mm}
+{\large #3\par}\vspace{6mm}}
+\newcommand{\fin}[1]{\vfill{\small\bfseries\color{sea}#1\par}\vspace{3mm}
+\rule{\linewidth}{.5pt}\par{\small PANOPTES \quad / \quad BANC D'OBSERVATION \hfill ÉDITION 01 \quad / \quad 0\thepage}\newpage}
+\newcommand{\etape}[3]{\par\medskip\noindent\begin{minipage}[t]{.1\linewidth}\colorbox{sun}{\strut\bfseries\ #1\ }\end{minipage}\begin{minipage}[t]{.89\linewidth}\raggedright{\large\bfseries #2}\par\smallskip #3\end{minipage}\par\medskip}
+\newcommand{\note}[2]{\par\medskip\begingroup\setlength\fboxsep{4mm}\colorbox{ice}{\parbox{.94\linewidth}{\raggedright\textbf{\color{sea}#1}\par\smallskip #2}}\endgroup\par}
+\newcommand{\piece}[4]{\par\smallskip\textcolor{ice}{\rule{\linewidth}{1pt}}\par\smallskip
+\begin{minipage}[t]{.08\linewidth}\bfseries\color{sea}#1\end{minipage}\begin{minipage}[t]{.76\linewidth}\raggedright\textbf{#2}\par #3\end{minipage}\hfill\textbf{#4}\par\smallskip}
+\titre{CAHIER DES CHARGES \quad / \quad MONTAGE}{Banc d'observation vidéo}{Caméra fixe sur table \quad / \quad Prototype de bureau}
+\begin{center}\resizebox{.85\linewidth}{!}{\ensemble}\end{center}
+\vfill
+{\Large\bfseries Une scène à reproduire sur table}\par\medskip
+Filmer un jouet roulant qui disparaît derrière un écran puis réapparaît. Comparer la vidéo obtenue à celle de la scène virtuelle et vérifier comment la lumière modifie le niveau de gris mesuré.
+\note{Guide de lecture}{02 \quad Pièces et budget \hfill 03 \quad Plateau et éclairage\par
+04 \quad Caméra et câblage \hfill 05 \quad Installation et architecture\par
+06 \quad Essais et fiche de réception}
+\fin{Montage proposé · Illustrations de principe · Validation physique à réaliser}
+\titre{01 \quad / \quad PRÉPARATION}{Pièces et budget}{Les lettres correspondent à la vue d'ensemble. Les plafonds en dollars canadiens incluent les taxes et la livraison.}
+\piece{A}{1 webcam USB compatible UVC}{Vérifier la prise en charge sous Windows, les modes vidéo et la fixation. Viser 640 × 360 à 20 images/s ou documenter le mode disponible et le redimensionnement.}{120}
+\piece{B}{1 mini-trépied avec tête orientable}{Vérifier le filetage ou la pince, la charge admissible et la hauteur nécessaire pour cadrer le plateau entier.}{40}
+\piece{C}{1 liaison USB de données et attaches}{Mesurer le trajet jusqu'au PC. Vérifier les connecteurs et prévoir du jeu côté caméra. Réutiliser le câble fourni si possible.}{20}
+\piece{D}{1 plateau et ses accessoires}{Carton-plume mat de 60 × 40 cm, écran de 16 × 15 cm, socle de 18 × 6 cm, jouet d'environ 11 cm et ruban repositionnable.}{60}
+\piece{E}{1 lampe LED stable avec alimentation}{Choisir une lumière diffuse et une tête réglable. Vérifier l'absence de bandes visibles à la cadence utilisée.}{50}
+\piece{F}{1 mire grise mate}{Prévoir une zone uniforme d'environ 6 × 6 cm dans un coin du champ. Garder la même mire entre les séances.}{40}
+\piece{A--F}{Total du banc sur PC existant}{Préparer aussi une règle, un crayon et des ciseaux. Aucune pièce imprimée en 3D n'est prévue.}{330}
+\note{Option embarquée · 540 CAD}{Kit Jetson Orin Nano Super (450) et SSD NVMe (90). Vérifier alimentation, refroidissement, format du SSD et pilote Linux avant achat. Avec 130 de réserve, le plafond global atteint 1\,000 CAD.}
+\fin{Hypothèse budgétaire · Prix et références à confirmer auprès des vendeurs}
+\titre{02 \quad / \quad ASSEMBLAGE}{Préparer la scène}{Utiliser les mêmes repères à chaque séance pour comparer les images.}
+\begin{center}\resizebox{.81\linewidth}{!}{\vue{\lampe\plateau
+\draw[<->,sea] (0,-.5,0)--(6,-.5,0) node[midway,below=3pt]{60 cm};
+\draw[<->,sea] (6.4,0,0)--(6.4,4,0) node[midway,right]{40 cm};
+\draw[->,sea,very thick] (2.3,2.7,.35)--(5,2.7,.35);
+\tagp{(5.3,.7,0)}{(5.3,.7,1.45)}{F}
+\tagp{(3.4,1.5,1.55)}{(3.4,1.5,2.7)}{D}
+}}\end{center}
+\etape{1}{Repérer le devant du plateau}{Orienter le côté de 60 cm vers la caméra. Marquer deux coins sur la table et tracer au ruban une ligne parallèle au bord avant, à 27 cm de celui-ci.}
+\etape{2}{Installer l'écran amovible}{Plier deux équerres en carton et les coller au dos de l'écran, puis sur le socle. Centrer le socle à 12 cm du bord avant, distance mesurée jusqu'à son bord le plus proche.}
+\etape{3}{Placer la mire et la lampe}{Poser la mire à droite, près du bord avant. Éclairer depuis la gauche. Déplacer la lampe si son reflet masque la mire, puis marquer la position du pied.}
+\note{Contrôle visuel}{Faire rouler le jouet sur la ligne. Depuis la caméra, il doit être visible de chaque côté et entièrement caché au milieu. Ajuster la hauteur de l'écran si nécessaire.}
+\fin{Les dimensions proposées peuvent être adaptées au champ réel de la webcam.}
+\titre{03 \quad / \quad ASSEMBLAGE}{Monter la caméra}{Conserver la caméra débranchée pendant la fixation.}
+\begin{center}
+\begin{minipage}{.42\linewidth}\centering
+\resizebox{.88\linewidth}{!}{\vue{\pied\camera{3.1}
+\draw[->,sea,line width=1.4pt] (0,0,2.97)--(0,0,1.86);
+\tagp{(-.65,0,3.5)}{(-1.55,0,3.5)}{A}
+\tagp{(.26,0,1.68)}{(1.55,0,1.68)}{B}
+\tagp{(1,-1.1,2.65)}{(1.55,-1.1,2.65)}{C}}}
+\end{minipage}\hfill
+\begin{minipage}{.53\linewidth}\raggedright
+{\large\bfseries Interface A + B}\par\medskip
+Le dessin montre une embase générique. Vérifier la compatibilité mécanique avant de commander la tête ou l'adaptateur.\par\bigskip
+\textcolor{sea}{\bfseries Orientation}\par
+L'objectif est sur la face opposée au câble dans cette illustration. Le diriger vers le centre du plateau.
+\end{minipage}\end{center}
+\etape{4}{Stabiliser le trépied}{Déployer entièrement les trois pieds sur la table. Placer la tête dans l'axe du milieu du plateau. Vérifier que chaque pied reste en appui.}
+\etape{5}{Fixer la webcam}{Engager la vis à la main ou fermer la pince prévue par le fabricant. En cas de résistance, vérifier l'adaptateur. Bloquer la tête sans forcer.}
+\etape{6}{Raccorder le câble}{Laisser une boucle souple près de la tête. Attacher le câble le long d'un pied puis le brancher directement au PC. Vérifier que le câble ne déplace pas la caméra.}
+\note{Après ouverture de l'aperçu vidéo}{Cadrer les quatre coins. Mesurer la hauteur de l'objectif et sa distance horizontale au bord avant. Reporter les deux valeurs sur la fiche de réception.}
+\fin{Vérifier la stabilité du montage avant chaque séance.}
+\titre{04 \quad / \quad INSTALLATION}{Du capteur à l'écran}{Deux sources vidéo à vérifier séparément avant de les comparer.}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small\bfseries,align=center},box/.style={rounded corners=3pt,fill=ice,minimum width=4.25cm,minimum height=1.45cm},line width=1pt]
+\node[box] (a) at (0,0) {Webots\\Deux caméras};
+\node[box] (b) at (5.2,0) {Paire JPEG\\Temps simulé};
+\node[box,fill=sea,text=white] (c) at (10.4,0) {Interface locale\\Deux vues};
+\node[box] (d) at (0,-2.4) {Webcam USB\\Une caméra};
+\node[box] (e) at (5.2,-2.4) {Pilote UVC\\Windows};
+\node[box] (f) at (10.4,-2.4) {Application Caméra\\Aperçu réel};
+\foreach \s/\t in {a/b,b/c,d/e,e/f}{\draw[->,sea] (\s)--(\t);}
+\draw[->,dashed,sea] (e.north) -- (c.south west);
+\end{tikzpicture}
+\end{center}
+{\small\color{sea}Le trait pointillé indique l'adaptateur logiciel à développer.}\par
+\etape{1}{Ouvrir la simulation}{Sur le PC déjà configuré avec Webots et l'environnement Python du projet, ouvrir PowerShell à la racine de Panoptes. Lancer la commande suivante puis ouvrir l'adresse dans Chrome.}
+\note{Démarrage local}{\texttt{.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe run.py park}\par\smallskip
+\texttt{http://127.0.0.1:8765/}}
+\etape{2}{Vérifier le direct}{Comparer les deux vues. Activer Monochrome sur la caméra principale. Figer la vue puis reprendre le direct. La simulation continue pendant le gel de l'affichage.}
+\etape{3}{Vérifier la webcam sous Windows}{Autoriser l'accès à la caméra dans les paramètres de confidentialité. Ouvrir Caméra, choisir la webcam USB et vérifier le cadrage. Relever les réglages disponibles, puis fermer l'application avant d'utiliser un autre logiciel de capture.}
+\note{Intégration prévue}{Horodater les images USB, calculer le gris moyen avant compression et présenter une seule vue dans le tableau de bord. Prévoir un journal des intervalles entre images et un message en cas de déconnexion.}
+\fin{La connexion directe de la webcam au tableau de bord reste à réaliser.}
+\titre{05 \quad / \quad VALIDATION}{Fiche de réception}{Remplir une fiche par configuration et conserver une photo du montage.}
+\newcommand{\champ}[1]{\par\bigskip #1\enspace\dotfill\par}
+\champ{Date et opérateur}
+\champ{Caméra, objectif et mode vidéo}
+\champ{Hauteur (cm) \makebox[45mm]{\dotfill} \quad Recul (cm)}
+\champ{Exposition, gain et balance des blancs}
+\champ{Éclairage et mise au point}
+\bigskip
+{\large\bfseries Contrôles physiques à effectuer}\par
+\newcommand{\essai}[2]{\par\medskip\begin{minipage}[t]{.08\linewidth}\fbox{\rule{0pt}{3mm}\hspace{3mm}}\end{minipage}\begin{minipage}[t]{.91\linewidth}\raggedright\textbf{#1} #2\end{minipage}\par}
+\essai{A1 · Cadrage.}{Vérifier que la mire et les quatre coins sont visibles. Confirmer la disparition puis la réapparition du jouet.}
+\essai{A2 · Cadence.}{Avec le journal de capture, compter les images sur 60 s. Pour une source réglée à 20 images/s, viser au moins 1\,140 images reçues. Relever le plus long intervalle.}
+\essai{A3 · Répétabilité.}{Mesurer trois fois le gris moyen de la même scène immobile. Examiner tout écart supérieur à 5\,\% de la première valeur non nulle. Une valeur nulle impose de vérifier l'exposition.}
+\essai{A4 · Reconnexion.}{Après intégration USB, débrancher puis rebrancher la caméra. Vérifier le signalement de la coupure et la reprise du flux.}
+\champ{Résultats et écarts}
+\champ{Décision et corrections}
+\note{Référence virtuelle · Webots}{Deux vues de 640 × 360 pixels par pas de 50 ms. Cadence observée sur PC de 18,4 images/s en temps réel. Dans les trois ambiances testées, l'écart de gris moyen entre image brute et JPEG décodé est resté dans la limite de deux niveaux sur 255.}
+\fin{Option Jetson · Refaire A1 à A4 et relever mémoire, température et consommation.}
