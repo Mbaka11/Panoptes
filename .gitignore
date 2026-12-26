@@ -8,3 +8,4 @@ __pycache__/
 *.wbproj
 .ipynb_checkpoints/
 simulation/worlds/panoptes-low.wbt
+.venv-cad/
