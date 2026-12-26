@@ -1,12 +1,13 @@
 #Requires -Version 7.2
 param(
- [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard')]
+ [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual')]
  [string[]]$Tasks = @('01','02','03','04','park','science'),
  [ValidateRange(1,6)][int]$Parallelism = 3,
  [ValidateSet('medium','high')][string]$Effort = 'medium'
 )
 $ErrorActionPreference = 'Stop'
 $missions = @{
+ 'visual' = 'Create an inline SVG icon for a polished agent network dashboard brand. A geometric orbital eye with a central iris, white and electric lavender on transparent background, legible at 36px, viewBox 0 0 40 40. Use only svg, circle, path, ellipse; no scripts, no external resources. Return just SVG.'
  'dashboard' = 'Propose a simple English UI layout for a local agent monitor showing the coordinator and parallel Opus assignments with animated directional arrows and brief/result previews. Cover idle and failed states, accessible motion, and private data. 120 words maximum.'
  'environment' = 'Write in English Markdown an acceptance protocol for the civilian virtual test bench of Panoptes. Webots R2027a, park, toy bus and car, two fixed 640x360 cameras at 20 Hz, 160 images, three ambiences day gold fog. Proposal for a monochrome diagnostic mode and mean brightness measurement on a fixed camera, with the simulation reference hidden from image analysis. Concrete tests of view synchronization, ambience change, pause and resume, limits for moving to a webcam. 450 words maximum, no invented results.'
  'architecture' = 'Write a build specification in English for a standalone fixed desktop station that measures brightness on an indoor scale model. USB UVC camera on a mini tripod, existing Windows PC with Ryzen 5600X RTX 3060 Ti 32 GB, then optional Jetson Orin Nano Super kit. No actuators. Hypothetical budget cap 1000 CAD. Functional and physical Mermaid diagrams, power supply, storage, pre-purchase checks, bill of materials with proposed caps and no invented prices, assembly without 3D printing, testable acceptance and risks. 800 words maximum. No personal identifiers.'
