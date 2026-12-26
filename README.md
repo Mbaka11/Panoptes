@@ -41,6 +41,10 @@ uv pip install --python .venv-cad/Scripts/python.exe -r hardware/mechanical/requ
 .venv-cad/Scripts/python.exe hardware/mechanical/source/card_holder.py
 ~~~
 
+## Agent monitor
+
+Run `.venv/Scripts/python.exe tools/agent_monitor.py` from the repository root, then open [Agent monitor](http://127.0.0.1:8766/). This read-only local view polls every two seconds. Select a task to preview its brief and reply, or replay the latest completed exchange. The coordinator is a label. Only tasks recorded by the launcher below appear here. Keep the local previews private. Stop the server with Ctrl+C when running in a terminal.
+
 ## Delegation
 
 From PowerShell 7.2 or later with Claude Code signed in, run for example `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. The default effort is `medium`. Use `-Effort high` for more demanding work. In a second terminal using Windows PowerShell 5.1 or PowerShell 7, run `./tools/opus-status.ps1 -Watch` to monitor tasks launched by this script. Press Ctrl+C to stop watching. Each task uses the Claude quota and writes its draft to temp/opus. The launcher checks the reported model. The integration lead reviews the responses before adding them to the project.

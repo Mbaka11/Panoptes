@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panoptes · Agent monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#172939;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:5vh 5vw}header,section,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+small,.label{font:600 11px monospace;letter-spacing:1.3px;text-transform:uppercase;color:#537080}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.6px;margin:6px 0}h2{font-size:18px;margin:0}
+button,article,dialog{color:inherit;background:white;border:1px solid #d6dfe4;border-radius:12px;padding:14px 18px;text-align:left;font:inherit}
+button{cursor:pointer}button:hover,button:focus-visible{border-color:#007567;background:#effdf9}
+#live,.ok{color:#007363}.error{color:#ad392d}.muted,p{color:#577081;font-size:13px}
+section{background:white;padding:17px 20px;border:1px solid #dce4ea;border-radius:15px 15px 0 0;margin-top:22px}
+#map{background:radial-gradient(#d9e1e6 .9px,transparent 1px) 0 0/16px 16px,#fbfcfd;border:1px solid #dce4ea;border-top:0;border-radius:0 0 15px 15px;padding:34px 5%;display:grid;grid-template-columns:34% 66%;align-items:center;min-height:300px}
+article{background:#142e41;color:white;padding:22px;box-shadow:0 6px 18px #142e4120}article small{color:#8ddecf}article h2{margin:8px 0;font-size:22px}
+.row{gap:0;margin:12px 0}.wire{width:38%;text-align:center;color:#007363;font:12px monospace}.row button{width:62%;box-shadow:0 3px 8px #142e4108}
+.row b,.row span{display:block}.row b{font-size:17px;overflow-wrap:anywhere}.row span{font-size:13px;margin-top:4px}
+svg{display:block;width:100%;height:18px}.moving path{stroke-dasharray:7 6;animation:travel .7s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-26}}@media(prefers-reduced-motion:reduce){.moving path{animation:none}}
+#feed{margin-top:26px}.event{padding:13px 2px;border-bottom:1px solid #dae2e6;display:flex;gap:16px;align-items:center}
+time{font:12px monospace;color:#577081}.event b{margin-left:auto;font-size:13px}
+dialog{width:min(620px,92vw);padding:24px}dialog::backdrop{background:#11253966}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui;max-height:30vh;overflow:auto}
+@media(max-width:620px){main{padding:22px 12px}#map{padding:16px 6px;grid-template-columns:32% 68%}article,.row button{padding:10px}article h2,.row b{font-size:15px}.wire{width:30%;font-size:10px}.row button{width:70%}small{font-size:9px;letter-spacing:.3px}.event{gap:6px;font-size:12px}section{flex-wrap:wrap}}
+</style>
+<main>
+<header><div><small>Panoptes / Local</small><h1>Agent monitor</h1></div><div id="live" role="status">Connecting…</div></header>
+<section><strong id="stats">Checking tasks…</strong><button id="play">↻ Replay latest</button></section>
+<div id="map"><article><small>Coordinator</small><h2>Astra 6.3</h2>Main thread</article><div id="agents"></div></div>
+<p id="info">Only assignments launched by tools/opus.ps1 appear here. Select a task to read its brief and reply.</p>
+<div id="feed"><h2>Communication log</h2><div id="events"></div></div>
+<p>Local timestamps · Refreshes every 2 seconds · No chat transcripts or internal reasoning</p>
+</main>
+<dialog id="detail"><div class="bar"><h2 id="title"></h2><button id="close">Close</button></div>
+<p>Local previews · Up to 4,000 characters each</p><small>Astra → Opus / Brief</small><pre id="brief"></pre><small>Opus → Astra / Reply</small><pre id="reply"></pre></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const el=(tag,text,cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
+let rows=[],signature='',replay=null,phase=0,online=false
+async function read(url){const res=await fetch(url);if(!res.ok)throw Error();return res.json()}
+async function show(r){
+ $('title').textContent='Opus 5.6 / '+r.task
+ $('brief').textContent='Loading…';$('reply').textContent=''
+ $('detail').showModal()
+ try{const d=await read('/details/'+r.id)
+ $('brief').textContent=d.brief||'No brief recorded.'
+ $('reply').textContent=d.result||'No reply recorded. Status at selection: '+r.state
+ }catch{$('brief').textContent='Preview unavailable.'}
+}
+$('close').onclick=()=>$('detail').close()
+function card(r){
+ const row=el('div','','row'),line=el('div','','wire'),button=el('button','')
+ const back=replay?phase===2:r.state==='Completed',running=r.state==='Running'
+ const state=replay?(back?'Reply received':'Brief sent'):r.state
+ line.textContent=back?'Reply':'Brief'
+ line.innerHTML+='<svg viewBox="0 0 120 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9H112" stroke="currentColor" stroke-width="2"/><polygon points="110,3 120,9 110,15" fill="currentColor"/></svg>'
+ if(back)line.lastChild.style.transform='rotate(180deg)'
+ if(replay||running)line.classList.add('moving')
+ button.append(el('small','Opus 5.6 / '+r.effort),el('b',r.task),el('span',state,back||running||replay?'ok':'error'))
+ button.onclick=()=>show(r);row.append(line,button);return row
+}
+function draw(){
+ const active=rows.filter(r=>r.state==='Running'),done=rows.filter(r=>r.state==='Completed')
+ $('live').textContent=replay?'◷ Replay':online?'● Connected':'○ Offline'
+ $('stats').textContent=replay?'Replay / '+replay.task:active.length+' running · '+done.length+' completed · '+(rows.length-active.length-done.length)+' stopped'
+ $('play').disabled=!done.length;$('play').textContent=replay?'Stop replay':'↻ Replay latest'
+ const shown=replay?[replay]:[...active,...rows.filter(r=>r.state!=='Running').slice(0,Math.max(0,3-active.length))]
+ $('agents').replaceChildren(...shown.map(card))
+ if(!shown.length)$('agents').append(el('p',online?'No recorded assignments.':'Waiting for local server.'))
+ const logs=[]
+ for(const r of rows){
+ logs.push([r.start,'Astra → Opus 5.6',r,'Brief'])
+ if(r.end)logs.push([r.end,r.state==='Completed'?'Opus 5.6 → Astra':'Task stopped',r,r.state==='Completed'?'Reply':r.state])
+ }
+ $('events').replaceChildren(...logs.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).slice(0,20).map(([when,route,r,kind])=>{
+ const n=el('div','','event'),link=el('button',r.task)
+ link.onclick=()=>show(r);link.style.padding='3px 9px'
+ n.append(el('time',new Date(when).toLocaleTimeString('en-GB')),el('span',route),el('b',kind),link);return n
+ }))
+}
+let timer
+function stop(){clearTimeout(timer);replay=null;draw()}
+$('play').onclick=()=>{
+ if(replay)return stop()
+ replay=rows.filter(r=>r.state==='Completed').sort((a,b)=>Date.parse(b.end)-Date.parse(a.end))[0]
+ phase=1;draw();timer=setTimeout(()=>{phase=2;draw();timer=setTimeout(stop,2500)},2500)
+}
+async function poll(){
+ try{const next=await read('/tasks'),key=JSON.stringify(next)
+ if(!online||key!==signature){rows=next;signature=key;online=true;draw()}}
+ catch{if(online||!signature){online=false;signature='offline';rows=[];stop()}}
+ setTimeout(poll,2000)
+}
+poll()
+</script></html>
