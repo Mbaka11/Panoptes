@@ -12,7 +12,7 @@ def get(route):
     with urlopen(base + route, timeout=4) as response:
         return response.read()
 
-assert "Park crossing" in get("/").decode()
+assert "Crossing the park" in get("/").decode()
 for name in ["gold", "fog", "day"]:
     with urlopen(Request(base + "/" + name, method="POST", headers={"Origin":base}), timeout=4) as r:
         assert r.status == 204
