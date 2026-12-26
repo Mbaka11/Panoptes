@@ -2,7 +2,8 @@
 param(
  [ValidateSet('01','02','03','04','park','science','environment','architecture')]
  [string[]]$Tasks = @('01','02','03','04','park','science'),
- [ValidateRange(1,6)][int]$Parallelism = 3
+ [ValidateRange(1,6)][int]$Parallelism = 3,
+ [ValidateSet('medium','high')][string]$Effort = 'medium'
 )
 $ErrorActionPreference = 'Stop'
 $missions = @{
@@ -31,11 +32,28 @@ $Tasks | Sort-Object -Unique | ForEach-Object -Parallel {
     }
     $brief += ' Civilian educational study only. Exclude all pursuit, guidance and weaponry. No tools.'
     $brief | Set-Content prompt.txt -Encoding utf8NoBOM
-    Write-Output "Opus start $id"
-    $raw = $brief | claude -p --model claude-opus-5-6 --safe-mode --tools '' --no-chrome --strict-mcp-config --no-session-persistence --output-format json 2>stderr.log
+    $level = $using:Effort
+    $status = [ordered]@{
+        Task = $id
+        Effort = $level
+        Started = [datetime]::UtcNow.ToString('o')
+        Launcher = $PID
+        State = 'Running'
+    }
+    $status | ConvertTo-Json | Set-Content status.json
+    Write-Output "Opus start $id ($level)"
+    try {
+    $raw = $brief | claude -p --model claude-opus-5-6 --effort $level --safe-mode --tools '' --no-chrome --strict-mcp-config --no-session-persistence --output-format json 2>stderr.log
     $raw | Set-Content response.json -Encoding utf8NoBOM
     $reply = $raw | ConvertFrom-Json
-    if ($reply.is_error -or !$reply.result -or !$reply.modelUsage.'claude-opus-5-6') { throw "Check $dir/response.json" }
+    if (!$reply -or $reply.is_error -or !$reply.result -or !$reply.modelUsage.'claude-opus-5-6') { throw "Check $dir/response.json" }
     $reply.result | Set-Content result.txt -Encoding utf8NoBOM
+    $status.State = 'Completed'
     Write-Output "Opus done $id"
+    } catch {
+        $status.State = 'Failed'
+        throw
+    } finally {
+        $status | ConvertTo-Json | Set-Content status.json
+    }
 } -ThrottleLimit $Parallelism

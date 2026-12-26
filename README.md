@@ -11,7 +11,7 @@ uv pip install --python .venv/Scripts/python.exe -r requirements-park.txt
 .\.venv\Scripts\python.exe run.py park
 ~~~
 
-Open [the local live view](http://127.0.0.1:8765/). The Monochrome button acts on the main camera. Freezing the view pauses the display while the simulation continues. The diagnostic measures the mean gray level before compression. See the [specifications and drawings](docs/observation-bench/Panoptes.pdf). In a second terminal, run the checks, then stop the scene.
+Open [the local live view](http://127.0.0.1:8765/). The Monochrome button acts on the main camera. Freezing the view pauses the display while the simulation continues. The diagnostic measures the mean gray level before compression. See the [optional tabletop camera test](docs/observation-bench/optional-camera-test.pdf). In a second terminal, run the checks, then stop the scene.
 
 ~~~powershell
 .\.venv\Scripts\python.exe tests/check_park.py
@@ -29,9 +29,9 @@ Each notebook runs independently on CPU with synthetic data. [Results measured o
 3. [Video masking and self-supervision](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/03_video.ipynb)
 4. [Compression and CPU measurements](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/04_compression.ipynb)
 
-## Desktop hardware
+## Optional tabletop experiment
 
-[Bench manual](docs/observation-bench/Panoptes.pdf) · [Grey card holder drawing](hardware/mechanical/drawings/PM01-A.pdf) · [STEP](hardware/mechanical/step/PM01-A.step) · [STL](hardware/mechanical/stl/PM01-A.stl)
+[Camera test guide](docs/observation-bench/optional-camera-test.pdf) · [Grey card holder drawing](hardware/mechanical/drawings/PM01-A.pdf) · [STEP](hardware/mechanical/step/PM01-A.step) · [STL](hardware/mechanical/stl/PM01-A.stl)
 
 PM01-A is a digital prototype for a 2 mm rigid card. Measure the card before printing. Regenerate both exports from the repository root with **Python 3.11** and **uv**.
 
@@ -43,7 +43,7 @@ uv pip install --python .venv-cad/Scripts/python.exe -r hardware/mechanical/requ
 
 ## Delegation
 
-From PowerShell 7.2 or later with Claude Code signed in, run for example `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. Each task uses the Claude quota and writes its draft to temp/opus. The launcher checks the reported model. The integration lead reviews the responses before adding them to the project.
+From PowerShell 7.2 or later with Claude Code signed in, run for example `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. The default effort is `medium`. Use `-Effort high` for more demanding work. In a second PowerShell terminal, run `./tools/opus-status.ps1 -Watch` to monitor tasks launched by this script. Press Ctrl+C to stop watching. Each task uses the Claude quota and writes its draft to temp/opus. The launcher checks the reported model. The integration lead reviews the responses before adding them to the project.
 
 ## V0.1 · First experiment
 
