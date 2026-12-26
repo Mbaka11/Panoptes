@@ -7,7 +7,7 @@ import sys
 
 root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
-parser.add_argument("mode", choices=["demo", "smoke", "full", "low", "studio", "dataset"], default="demo", nargs="?")
+parser.add_argument("mode", choices=["demo", "smoke", "full", "low", "studio", "dataset", "park", "record"], default="demo", nargs="?")
 parser.add_argument("--gpu", action="store_true", help="Log system-wide NVIDIA usage")
 options = parser.parse_args()
 mode = options.mode
@@ -25,7 +25,10 @@ if mode not in ("demo", "studio"):
 world = root / "simulation/worlds/panoptes.wbt"
 if mode in ("studio", "dataset"):
     world = world.with_name("studio.wbt")
-if mode == "dataset":
+if mode in ("park", "record"):
+    world = world.with_name("park.wbt")
+    args += ["--minimize", "--no-rendering"]
+if mode in ("dataset", "record"):
     args[1] = "--mode=fast"
 if mode == "low":
     scene = world.read_text(encoding="utf8")
@@ -43,7 +46,10 @@ if options.gpu:
             ["nvidia-smi", "--query-gpu=" + query, "--format=csv,nounits", "-l", "1"],
             stdout=log, creationflags=subprocess.CREATE_NO_WINDOW)
 try:
-    sys.exit(subprocess.call(args, cwd=exe.parent, env=env))
+    code = subprocess.call(args, cwd=exe.parent, env=env)
+    if not code and mode == "record":
+        code = subprocess.call([sys.executable, str(root / "tools/encode_park.py")])
+    sys.exit(code)
 finally:
     if monitor is not None:
         monitor.terminate()

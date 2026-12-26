@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panoptes · Le parc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101817;color:#f2f4ee;font:15px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:0 4% 40px}header,.row,nav,.controls,aside{display:flex;align-items:center;gap:12px}header{height:82px;border-bottom:1px solid #34433f;letter-spacing:3px;font-weight:750}header svg{width:34px;color:#bcf479}small,.mono,output{font:12px ui-monospace,Consolas,monospace;letter-spacing:1px;color:#a6b9b1}header small{margin-left:auto;color:#bcf479}.row{justify-content:space-between;margin:34px 0 22px;flex-wrap:wrap}h1{font-size:clamp(28px,3vw,48px);letter-spacing:-1.8px;margin:4px 0;font-weight:540}nav{gap:3px;background:#1e2a28;padding:5px;border-radius:12px}button,a{font:inherit;color:inherit;border:0;cursor:pointer;text-decoration:none;border-radius:8px;padding:10px 16px;background:#23322f}nav button{background:none;color:#bac8c3}button:hover,a:hover{background:#364840}button[aria-pressed=true],#toggle{background:#bcf479;color:#102212;font-weight:600}section{display:grid;grid-template-columns:2.25fr 1fr;gap:20px;align-items:start}figure{margin:0;position:relative;overflow:hidden;border-radius:15px;background:#1d2925;aspect-ratio:16/9}video,img{display:block;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;top:14px;left:14px;border-radius:5px;background:#0b1414cb;padding:8px 12px;color:white;font:12px monospace;letter-spacing:1px}aside{flex-direction:column;align-items:stretch;gap:16px}.panel{padding:18px 21px;background:#192421;border:1px solid #2c3a36;border-radius:14px}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:5px;padding:11px 0;border-bottom:1px solid #32403d}dl div:last-child{border:0}dt{color:#aabdb4}dd{margin:0;font-variant-numeric:tabular-nums}.controls{margin:15px 0;flex-wrap:wrap}input{flex:1;min-width:70px;accent-color:#bcf479}p{color:#b8c8c0;line-height:1.6;margin:10px 0 0}footer{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}footer a{font-size:14px}footer small{margin-right:auto}[hidden]{display:none!important}@media(max-width:830px){section{grid-template-columns:1fr}header{height:64px}aside{display:grid;grid-template-columns:1fr 1fr}.row{margin:22px 0}button,a{padding:10px}main{padding:0 3% 24px}}@media(max-width:560px){aside{display:flex}header{font-size:13px}header small{font-size:10px}.controls{gap:6px}nav{width:100%}nav button{flex:1}}
+</style>
+<main>
+<header><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 18Q18 -5 34 18Q18 41 2 18Z"/><circle cx="18" cy="18" r="7"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>PANOPTES <small id="badge">● RELECTURE</small></header>
+<div class="row"><div><small>EXPÉRIENCE 03 &nbsp; / &nbsp; WEBOTS</small><h1>Traversée du parc</h1></div><nav aria-label="Ambiance"><button data-sky="day" aria-pressed="true">Soleil</button><button data-sky="gold">Crépuscule</button><button data-sky="fog">Brume</button></nav></div>
+<section><div>
+<figure><video muted playsinline poster="media/camera.jpg"></video><figcaption>01 · CAMÉRA FIXE</figcaption></figure>
+<div class="controls" id="bar"><button id="toggle">Lecture</button><input aria-label="Position dans la séquence" id="seek" type="range" min="0" max="159" value="0"><output id="time">0,00 / 8 s</output><button id="step">+1 image</button></div>
+<div class="panel"><small>À OBSERVER</small><p id="hint"></p></div></div>
+<aside><figure><video muted playsinline poster="media/overview.jpg"></video><figcaption>02 · VUE D’ENSEMBLE</figcaption></figure>
+<div class="panel"><small>ACQUISITION</small><dl><div><dt>Image</dt><dd id="frame">1 / 160</dd></div><div><dt>Cadence</dt><dd id="fps">20 im/s</dd></div><div><dt>Définition</dt><dd>640 × 360</dd></div><div><dt>Scène</dt><dd>2 véhicules</dd></div></dl></div></aside></section>
+<footer id="downloads"><small>EXPORTS MP4 · 8 S</small><a download id="one">↓ Caméra fixe</a><a download id="two">↓ Vue d’ensemble</a></footer>
+<p role="status" id="error"></p></main>
+<script>
+const $=id=>document.getElementById(id), [a,b]=document.querySelectorAll('video'), buttons=[...document.querySelectorAll('nav button')];
+const live=location.port==='8765' && location.pathname==='/', tips={
+ day:'Compare les deux vues quand un véhicule passe derrière un obstacle. Où reste-t-il visible ?',
+ gold:'Passe du soleil au crépuscule sur la même image. Regarde la couleur de la route et la direction des ombres.',
+ fog:'Compare le premier plan et les arbres du fond. Comment la brume change-t-elle le contraste ?'};
+function select(s){buttons.forEach(el=>el.setAttribute('aria-pressed',el.dataset.sky===s));$('hint').textContent=tips[s]}
+function tick(i){$('frame').textContent=(i+1)+' / 160';$('seek').value=i;$('time').textContent=(i/20).toFixed(2).replace('.',',')+' / 8 s'}
+function jump(i){a.currentTime=b.currentTime=i/20;tick(i)}
+function pause(){a.pause();b.pause();$('toggle').textContent='Lecture'}
+async function play(){try{if(a.ended)jump(0);await Promise.all([a.play(),b.play()]);$('toggle').textContent='Pause'}catch(e){pause()}}
+let revision=0
+async function load(s){
+ const rev=++revision
+ $('toggle').disabled=$('step').disabled=$('seek').disabled=true
+ const ready=[a,b].map(v=>new Promise((resolve,reject)=>{
+   v.onloadedmetadata=resolve;v.onerror=reject
+ }))
+ const t=Number($('seek').value),resume=!a.paused;pause();select(s);
+ a.src=$('one').href='media/'+s+'-camera.mp4';b.src=$('two').href='media/'+s+'-overview.mp4';
+ try{
+   await Promise.all(ready)
+   if(rev!==revision)return
+   jump(t)
+   $('error').textContent=''
+   if(resume)await play()
+ }catch(e){$('error').textContent='Vidéo indisponible. Vérifie le dossier media.'}
+ finally{if(rev===revision)$('toggle').disabled=$('step').disabled=$('seek').disabled=false}
+}
+if(live){
+ $('badge').textContent='● DIRECT';$('bar').hidden=$('downloads').hidden=true;
+ const imgs=[a,b].map(v=>{const img=new Image();v.replaceWith(img);return img});
+ buttons.forEach(el=>el.onclick=()=>fetch('/'+el.dataset.sky,{method:'POST'}));
+ async function refresh(){try{
+ const data=await (await fetch('/status')).json();select(data.weather);tick(data.frame);$('fps').textContent=data.fps.toLocaleString('fr')+' im/s';
+ await Promise.all(imgs.map(async(im,i)=>{im.src=(i?'/overview':'/camera')+'?n='+Date.now();await im.decode()}));$('error').textContent=''
+ }catch(e){$('error').textContent='En attente de la simulation Webots…'}setTimeout(refresh,50)}
+ refresh()
+}else{
+ buttons.forEach(el=>el.onclick=()=>load(el.dataset.sky));
+ $('toggle').onclick=()=>a.paused?play():pause();$('step').onclick=()=>{pause();jump((Number($('seek').value)+1)%160)};
+ $('seek').oninput=e=>{pause();jump(+e.target.value)};
+ a.onended=()=>{pause();jump(0)};
+ function update(){if(!a.paused && !$('seek').disabled){tick(Math.min(159,Math.floor(a.currentTime*20)));if(Math.abs(a.currentTime-b.currentTime)>.08)b.currentTime=a.currentTime}requestAnimationFrame(update)}
+ a.ontimeupdate=()=>{if(!a.paused&&!$('seek').disabled)tick(Math.min(159,Math.floor(a.currentTime*20)))};load('day');update()
+}
+</script></html>
