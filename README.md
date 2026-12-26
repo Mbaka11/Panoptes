@@ -20,6 +20,10 @@ New-Item -ItemType File -Path temp/park/stop -Force
 
 The command to regenerate the six MP4s is `.\.venv\Scripts\python.exe run.py record`. The vehicles follow predefined trajectories. The frame rate shown in the live view measures image production by the controller. The browser may display fewer.
 
+## Lighting experiment
+
+Run `.venv/Scripts/python.exe -m http.server 8767 --bind 127.0.0.1 --directory dashboard/park` from the project root. Open [Light or motion?](http://127.0.0.1:8767/lighting.html) to compare global dimming and a local shadow on a single frozen Webots frame.
+
 ## Colab experiments
 
 Each notebook runs independently on CPU with synthetic data. [Results measured on Colab](docs/04-colab-results.md).

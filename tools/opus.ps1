@@ -1,12 +1,13 @@
 #Requires -Version 7.2
 param(
- [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual')]
+ [ValidateSet('01','02','03','04','park','science','environment','architecture','dashboard','visual','lighting')]
  [string[]]$Tasks = @('01','02','03','04','park','science'),
  [ValidateRange(1,6)][int]$Parallelism = 3,
  [ValidateSet('medium','high')][string]$Effort = 'medium'
 )
 $ErrorActionPreference = 'Stop'
 $missions = @{
+ 'lighting' = 'Design a concise classroom experiment on a frozen synthetic park image. Compare raw grayscale mean absolute difference and mean-normalized difference when dimming the same frame globally vs adding a local shadow. Specify a numerical control and limitations. No object localization. 110 words maximum.'
  'visual' = 'Create an inline SVG icon for a polished agent network dashboard brand. A geometric orbital eye with a central iris, white and electric lavender on transparent background, legible at 36px, viewBox 0 0 40 40. Use only svg, circle, path, ellipse; no scripts, no external resources. Return just SVG.'
  'dashboard' = 'Propose a simple English UI layout for a local agent monitor showing the coordinator and parallel Opus assignments with animated directional arrows and brief/result previews. Cover idle and failed states, accessible motion, and private data. 120 words maximum.'
  'environment' = 'Write in English Markdown an acceptance protocol for the civilian virtual test bench of Panoptes. Webots R2027a, park, toy bus and car, two fixed 640x360 cameras at 20 Hz, 160 images, three ambiences day gold fog. Proposal for a monochrome diagnostic mode and mean brightness measurement on a fixed camera, with the simulation reference hidden from image analysis. Concrete tests of view synchronization, ambience change, pause and resume, limits for moving to a webcam. 450 words maximum, no invented results.'

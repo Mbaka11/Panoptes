@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Light or motion? · Panoptes</title>
+<style>
+*{box-sizing:border-box}body{background:#0c0e17;color:#f0f1fc;font:16px/1.5 system-ui;margin:0}
+main{max-width:1160px;margin:4vh auto;padding:0 4vw}small,a{color:#baaaff;font:13px monospace;letter-spacing:1px}
+h1{font-size:clamp(30px,4vw,52px);letter-spacing:-2px;margin:10px 0}p{color:#bac2dc;margin:10px 0 22px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+figure,article,nav{margin:0;padding:15px;border:1px solid #31354a;background:#151925;border-radius:15px}
+canvas{width:100%;display:block;border-radius:8px;margin-top:10px}
+nav,label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{margin-left:auto}
+button{font:inherit;border:1px solid #424863;background:none;color:white;border-radius:8px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#b9abff;color:#16122c}input{accent-color:#b9abff}output{min-width:45px}
+b{font:28px monospace;display:block;margin:6px 0;color:#79e6cc}code{font-size:13px;color:#b3bad3}
+#lesson{border-left:3px solid #ad99ff;padding-left:14px}details{color:#c5cce0}summary{cursor:pointer}
+@media(max-width:660px){section{grid-template-columns:1fr;gap:8px}label{margin:0}button{font-size:13px}}
+</style>
+<main>
+<small>PANOPTES &nbsp; / &nbsp; VISION LAB &nbsp; 01</small>
+<h1>Light or motion?</h1>
+<p>One frozen Webots frame. Nothing moves. Can a change in lighting produce a difference score?</p>
+<nav><button data-mode="control" aria-pressed="false">Control</button><button data-mode="global" aria-pressed="true">Global dimming</button><button data-mode="local" aria-pressed="false">Local shadow</button>
+<label>Light reduction <input id="dim" type="range" min="0" max="90" value="20"><output id="value">20%</output></label></nav>
+<section><figure><small>01 &nbsp; ORIGINAL</small><canvas id="ref"></canvas></figure><figure><small>02 &nbsp; MODIFIED</small><canvas id="test"></canvas></figure></section>
+<section><article>Raw difference<b id="raw">—</b><code>mean |A − B|</code></article>
+<article>After normalization<b id="norm">—</b><code>mean |A / mean(A) − B / mean(B)|</code></article></section>
+<p id="lesson" role="status">Loading the park frame…</p>
+<details><summary>How to read these scores</summary>
+<p>Each pixel is a weighted grayscale value between 0 and 1. We calculate both means before rounding for display. The raw score uses grayscale units. The normalized score uses ratios to each image's own mean. Compare each score against its control, since the two scales differ.</p>
+<p>The artificial shadow darkens the middle quarter of the picture. The experiment changes pixel values after rendering. A real camera may also change exposure, clip highlights or add noise. Neither score identifies the cause of a change.</p></details>
+<p><a href="./index.html">Open park playback →</a></p></main>
+<script>
+const $=id=>document.getElementById(id),image=new Image(),buttons=document.querySelectorAll('button')
+let mode='global',A,B,mean,w,h
+function display(id,values){
+ const screen=$(id),ctx=screen.getContext('2d'),pixels=ctx.createImageData(w,h)
+ for(let i=0;i<values.length;i++){
+  pixels.data.fill(values[i]*255,4*i,4*i+3);pixels.data[4*i+3]=255
+ }
+ ctx.putImageData(pixels,0,0)
+}
+function update(){
+ if(!A)return
+ const dim=mode==='control'?0:Number($('dim').value)/100
+ $('value').textContent=Math.round(100*dim)+'%';$('dim').disabled=mode==='control'
+ let avg=0,raw=0,norm=0
+ for(let i=0;i<A.length;i++){
+  const x=i%w,y=Math.floor(i/w),inside=x>=w/4&&x<3*w/4&&y>=h/4&&y<3*h/4
+  B[i]=A[i]*(mode==='global'||inside?1-dim:1)
+  avg+=B[i];raw+=Math.abs(A[i]-B[i])
+ }
+ avg/=A.length
+ for(let i=0;i<A.length;i++)norm+=Math.abs(A[i]/mean-B[i]/avg)
+ display('test',B)
+ $('raw').textContent=(raw/A.length).toFixed(5);$('norm').textContent=(norm/A.length).toFixed(5)
+ $('lesson').textContent=!dim?'Both images are identical. Both scores should be zero.':mode==='global'?'Every pixel and the image mean shrink by the same factor. Division cancels that factor. Try Local shadow at the same setting.':'Only the central quarter gets darker. One global mean cannot undo a local change. The scene is still perfectly stationary.'
+}
+for(const button of buttons)button.onclick=()=>{
+ mode=button.dataset.mode
+ for(const b of buttons)b.setAttribute('aria-pressed',b===button)
+ update()
+}
+$('dim').oninput=update
+image.onload=()=>{
+ w=image.width;h=image.height
+ for(const c of document.querySelectorAll('canvas')){c.width=w;c.height=h}
+ const ctx=$('ref').getContext('2d');ctx.drawImage(image,0,0)
+ const pixels=ctx.getImageData(0,0,w,h).data
+ A=new Float64Array(w*h);B=new Float64Array(w*h);mean=0
+ for(let i=0;i<A.length;i++){
+  A[i]=(.299*pixels[i*4]+.587*pixels[i*4+1]+.114*pixels[i*4+2])/255;mean+=A[i]
+ }
+ mean/=A.length;display('ref',A);update()
+}
+image.onerror=()=>$('lesson').textContent='Cannot load media/camera.jpg.'
+image.src='media/camera.jpg'
+</script></html>
