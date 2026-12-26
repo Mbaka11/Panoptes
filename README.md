@@ -22,7 +22,7 @@ La commande de régénération des six MP4 est `.\.venv\Scripts\python.exe run.p
 
 ## Expériences Colab
 
-Chaque notebook fonctionne indépendamment sur CPU avec des données synthétiques.
+Chaque notebook fonctionne indépendamment sur CPU avec des données synthétiques. [Résultats mesurés sur Colab](docs/04-resultats-colab.md).
 
 1. [Éclairage et mouvement apparent](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/01_lumiere.ipynb)
 2. [Convolutions denses et séparables](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/02_convolutions.ipynb)
