@@ -1,34 +1,34 @@
-# Quelle question poser à une vidéo ?
+# What question should we ask of a video?
 
-Dans le parc, arrête la caméra sur une image où le bus est visible. Peux-tu prouver avec cette seule image qu’il roule ? Regarde ensuite quelques images consécutives, puis la seconde vue au même instant. Cette expérience sépare plusieurs tâches.
+In the park, pause the camera on a frame where the bus is visible. Can you prove from this single image that it is moving? Then look at a few consecutive frames, followed by the second view at the same instant. This experiment separates several tasks.
 
-## Quatre questions
+## Four questions
 
-| Question | Ce qu’on évalue | Exemple de limite |
+| Question | What is evaluated | Example of a limitation |
 |---|---|---|
-| Que montre cette image ? | La reconnaissance d’une catégorie [1] | Un bus arrêté et un bus en mouvement peuvent avoir la même apparence. |
-| Qu’est-ce qui change dans l’image ? | Le mouvement apparent [2] | Une ombre qui se déplace change aussi les pixels. |
-| Quel événement vient de se produire ? | La compréhension d’une séquence [3] | Un véhicule caché par un arbre n’a pas forcément quitté la scène. |
-| Quelle action choisir pour obtenir une récompense ? | L’apprentissage par renforcement, ou RL [4] | Il faut définir des actions, leurs conséquences et une récompense. |
+| What does this image show? | Recognition of a category [1] | A stationary bus and a moving bus can look the same. |
+| What is changing in the image? | Apparent motion [2] | A moving shadow also changes the pixels. |
+| What event has just occurred? | Understanding of a sequence [3] | A vehicle hidden by a tree has not necessarily left the scene. |
+| Which action should be chosen to obtain a reward? | Reinforcement learning, or RL [4] | Actions, their consequences and a reward must be defined. |
 
-Dans la v0.3, les caméras sont fixes. Les véhicules suivent un scénario écrit à l’avance. Le spectateur peut modifier la lumière et relire les séquences. Aucun agent n’a de décision à prendre. Le RL n’apporte donc rien à la première expérience d’observation. Un modèle peut d’ailleurs être utilisé en RL comme en apprentissage supervisé.
+In v0.3, the cameras are fixed. The vehicles follow a pre-written scenario. The viewer can change the lighting and replay the sequences. No agent has a decision to make. RL therefore adds nothing to the first observation experiment. A model can, moreover, be used in RL as well as in supervised learning.
 
-## Deux directions de recherche sur la vidéo
+## Two research directions for video
 
-[VideoMAE (2022)](https://arxiv.org/abs/2203.12602) apprend à reconstruire des portions cachées de vidéos. [V-JEPA 2 (2025)](https://arxiv.org/abs/2506.09985) étudie la prédiction de représentations internes à partir du contexte vidéo. Ces deux exemples d’apprentissage auto-supervisé utilisent des informations tirées de la vidéo elle-même. Ils illustrent des voies de recherche, sans établir de classement universel.
+[VideoMAE (2022)](https://arxiv.org/abs/2203.12602) learns to reconstruct hidden portions of videos. [V-JEPA 2 (2025)](https://arxiv.org/abs/2506.09985) studies the prediction of internal representations from video context. These two examples of self-supervised learning use information drawn from the video itself. They illustrate avenues of research without establishing a universal ranking.
 
-Un score publié dépend de la tâche, du jeu de données et du protocole. Les trois ambiances du parc répètent la même animation. Une séparation aléatoire de leurs images entre entraînement et test donnerait des exemples presque identiques. Gardons ces clips pour observer des phénomènes, sans en déduire une précision sur des vidéos réelles.
+A published score depends on the task, the dataset and the protocol. The park's three ambiences repeat the same animation. Randomly splitting their frames between training and test would produce nearly identical examples. Let's keep these clips for observing phenomena, without inferring accuracy on real videos from them.
 
-## Première séance de lecture
+## First viewing session
 
-1. Mets la vidéo en pause et décris uniquement ce que tu vois.
-2. Avance de cinq images. Note ce que la séquence te permet maintenant d’affirmer.
-3. Compare les vues avant, pendant et après une occultation.
-4. Change d’ambiance sur une image figée. Quels changements visuels sont indépendants du mouvement ?
+1. Pause the video and describe only what you see.
+2. Step forward five frames. Note what the sequence now allows you to assert.
+3. Compare the views before, during and after an occlusion.
+4. Change the ambience on a frozen frame. Which visual changes are independent of motion?
 
-## Références fondatrices
+## Foundational references
 
-1. Krizhevsky, Sutskever et Hinton (2012), [ImageNet Classification with Deep Convolutional Neural Networks](https://papers.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html).
-2. Horn et Schunck (1981), [Determining Optical Flow](https://doi.org/10.1016/0004-3702(81)90024-2).
-3. Simonyan et Zisserman (2014), [Two-Stream Convolutional Networks for Action Recognition in Videos](https://arxiv.org/abs/1406.2199).
+1. Krizhevsky, Sutskever and Hinton (2012), [ImageNet Classification with Deep Convolutional Neural Networks](https://papers.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html).
+2. Horn and Schunck (1981), [Determining Optical Flow](https://doi.org/10.1016/0004-3702(81)90024-2).
+3. Simonyan and Zisserman (2014), [Two-Stream Convolutional Networks for Action Recognition in Videos](https://arxiv.org/abs/1406.2199).
 4. Mnih et al. (2015), [Human-level control through deep reinforcement learning](https://doi.org/10.1038/nature14236).

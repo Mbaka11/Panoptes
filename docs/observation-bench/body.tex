@@ -1,0 +1,102 @@
+\input{figures/assembly}
+\newcommand{\titre}[3]{\noindent{\bfseries PANOPTES\hfill\textcolor{sea}{#1}}\par
+\textcolor{ink}{\rule{\linewidth}{1.3pt}}\par\vspace{8mm}
+{\fontsize{27}{31}\selectfont\bfseries #2\par}\vspace{3mm}
+{\large #3\par}\vspace{6mm}}
+\newcommand{\fin}[1]{\vfill{\small\bfseries\color{sea}#1\par}\vspace{3mm}
+\rule{\linewidth}{.5pt}\par{\small PANOPTES \quad / \quad OBSERVATION BENCH \hfill EDITION 01 \quad / \quad 0\thepage}\newpage}
+\newcommand{\etape}[3]{\par\medskip\noindent\begin{minipage}[t]{.1\linewidth}\colorbox{sun}{\strut\bfseries\ #1\ }\end{minipage}\begin{minipage}[t]{.89\linewidth}\raggedright{\large\bfseries #2}\par\smallskip #3\end{minipage}\par\medskip}
+\newcommand{\note}[2]{\par\medskip\begingroup\setlength\fboxsep{4mm}\colorbox{ice}{\parbox{.94\linewidth}{\raggedright\textbf{\color{sea}#1}\par\smallskip #2}}\endgroup\par}
+\newcommand{\piece}[4]{\par\smallskip\textcolor{ice}{\rule{\linewidth}{1pt}}\par\smallskip
+\begin{minipage}[t]{.08\linewidth}\bfseries\color{sea}#1\end{minipage}\begin{minipage}[t]{.76\linewidth}\raggedright\textbf{#2}\par #3\end{minipage}\hfill\textbf{#4}\par\smallskip}
+\titre{SPECIFICATIONS \quad / \quad ASSEMBLY}{Video observation bench}{Fixed tabletop camera \quad / \quad Desktop prototype}
+\begin{center}\resizebox{.85\linewidth}{!}{\ensemble}\end{center}
+\vfill
+{\Large\bfseries A scene to reproduce on a tabletop}\par\medskip
+Film a rolling toy that disappears behind a screen and then reappears. Compare the resulting video with that of the virtual scene and check how lighting changes the measured grey level.
+\note{Reading guide}{02 \quad Parts and budget \hfill 03 \quad Board and lighting\par
+04 \quad Camera and cabling \hfill 05 \quad Setup and architecture\par
+06 \quad Tests and acceptance sheet}
+\fin{Proposed assembly · Schematic illustrations · Physical validation still to be done}
+\titre{01 \quad / \quad PREPARATION}{Parts and budget}{Letters match the overview drawing. Price caps in Canadian dollars include taxes and shipping.}
+\piece{A}{1 UVC-compatible USB webcam}{Check Windows support, video modes and mounting. Aim for 640 × 360 at 20 frames/s, or document the available mode and the resizing.}{120}
+\piece{B}{1 mini tripod with adjustable head}{Check the thread or clamp, the load capacity and the height needed to frame the entire board.}{40}
+\piece{C}{1 USB data cable and ties}{Measure the route to the PC. Check the connectors and leave some slack at the camera end. Reuse the supplied cable if possible.}{20}
+\piece{D}{1 board and its accessories}{Matte foam board measuring 60 × 40 cm, 16 × 15 cm screen, 18 × 6 cm base, toy about 11 cm long and repositionable tape.}{60}
+\piece{E}{1 stable LED lamp with power supply}{Choose diffuse light and an adjustable head. Check that no banding is visible at the frame rate used.}{50}
+\piece{F}{1 matte grey card}{Allow a uniform area of about 6 × 6 cm in one corner of the field of view. Keep the same card between sessions.}{40}
+\piece{A--F}{Bench total using an existing PC}{Also have a ruler, a pencil and scissors ready. No 3D-printed parts are planned.}{330}
+\note{Embedded option · 540 CAD}{Jetson Orin Nano Super kit (450) and NVMe SSD (90). Check power supply, cooling, SSD form factor and Linux driver before buying. With a reserve of 130, the overall cap comes to 1\,000 CAD.}
+\fin{Budget estimate · Prices and part numbers to be confirmed with vendors}
+\titre{02 \quad / \quad ASSEMBLY}{Prepare the scene}{Use the same reference marks at every session so that images can be compared.}
+\begin{center}\resizebox{.81\linewidth}{!}{\vue{\lampe\plateau
+\draw[<->,sea] (0,-.5,0)--(6,-.5,0) node[midway,below=3pt]{60 cm};
+\draw[<->,sea] (6.4,0,0)--(6.4,4,0) node[midway,right]{40 cm};
+\draw[->,sea,very thick] (2.3,2.7,.35)--(5,2.7,.35);
+\tagp{(5.3,.7,0)}{(5.3,.7,1.45)}{F}
+\tagp{(3.4,1.5,1.55)}{(3.4,1.5,2.7)}{D}
+}}\end{center}
+\etape{1}{Mark the front of the board}{Turn the 60 cm side towards the camera. Mark two corners on the table and use tape to lay a line parallel to the front edge, 27 cm from it.}
+\etape{2}{Install the removable screen}{Fold two cardboard brackets and glue them to the back of the screen, then to the base. Centre the base 12 cm from the front edge, measured to its nearest edge.}
+\etape{3}{Place the grey card and lamp}{Place the card on the right, near the front edge. Light the scene from the left. Move the lamp if its reflection obscures the card, then mark the position of the lamp base.}
+\note{Visual check}{Roll the toy along the line. From the camera, it must be visible on each side and completely hidden in the middle. Adjust the screen height if necessary.}
+\fin{The suggested dimensions can be adapted to the webcam's actual field of view.}
+\titre{03 \quad / \quad ASSEMBLY}{Mount the camera}{Keep the camera unplugged while mounting it.}
+\begin{center}
+\begin{minipage}{.42\linewidth}\centering
+\resizebox{.88\linewidth}{!}{\vue{\pied\camera{3.1}
+\draw[->,sea,line width=1.4pt] (0,0,2.97)--(0,0,1.86);
+\tagp{(-.65,0,3.5)}{(-1.55,0,3.5)}{A}
+\tagp{(.26,0,1.68)}{(1.55,0,1.68)}{B}
+\tagp{(1,-1.1,2.65)}{(1.55,-1.1,2.65)}{C}}}
+\end{minipage}\hfill
+\begin{minipage}{.53\linewidth}\raggedright
+{\large\bfseries A + B interface}\par\medskip
+The drawing shows a generic mount. Check mechanical compatibility before ordering the head or adapter.\par\bigskip
+\textcolor{sea}{\bfseries Orientation}\par
+In this illustration, the lens is on the side opposite the cable. Point it towards the centre of the board.
+\end{minipage}\end{center}
+\etape{4}{Stabilise the tripod}{Fully spread the three legs on the table. Align the head with the middle of the board. Check that every leg stays in firm contact.}
+\etape{5}{Attach the webcam}{Start the screw by hand or close the clamp provided by the manufacturer. If there is resistance, check the adapter. Lock the head without forcing it.}
+\etape{6}{Connect the cable}{Leave a loose loop near the head. Tie the cable along one leg, then plug it directly into the PC. Check that the cable does not move the camera.}
+\note{After opening the video preview}{Frame all four corners. Measure the lens height and its horizontal distance from the front edge. Record both values on the acceptance sheet.}
+\fin{Check the stability of the assembly before each session.}
+\titre{04 \quad / \quad SETUP}{From sensor to screen}{Two video sources to check separately before comparing them.}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small\bfseries,align=center},box/.style={rounded corners=3pt,fill=ice,minimum width=4.25cm,minimum height=1.45cm},line width=1pt]
+\node[box] (a) at (0,0) {Webots\\Two cameras};
+\node[box] (b) at (5.2,0) {JPEG pair\\Simulated time};
+\node[box,fill=sea,text=white] (c) at (10.4,0) {Local interface\\Two views};
+\node[box] (d) at (0,-2.4) {USB webcam\\One camera};
+\node[box] (e) at (5.2,-2.4) {UVC driver\\Windows};
+\node[box] (f) at (10.4,-2.4) {Camera app\\Real preview};
+\foreach \s/\t in {a/b,b/c,d/e,e/f}{\draw[->,sea] (\s)--(\t);}
+\draw[->,dashed,sea] (e.north) -- (c.south west);
+\end{tikzpicture}
+\end{center}
+{\small\color{sea}The dashed line indicates the software adapter to be developed.}\par
+\etape{1}{Open the simulation}{On the PC already configured with Webots and the project's Python environment, open PowerShell at the Panoptes root. Run the following command, then open the address in Chrome.}
+\note{Local startup}{\texttt{.\textbackslash .venv\textbackslash Scripts\textbackslash python.exe run.py park}\par\smallskip
+\texttt{http://127.0.0.1:8765/}}
+\etape{2}{Check the live view}{Compare the two views. Enable Monochrome on the main camera. Freeze the view, then resume live video. The simulation keeps running while the display is frozen.}
+\etape{3}{Check the webcam in Windows}{Allow camera access in the privacy settings. Open Camera, select the USB webcam and check the framing. Note the available settings, then close the app before using any other capture software.}
+\note{Planned integration}{Timestamp the USB frames, compute mean grey before compression and show a single view in the dashboard. Include a log of inter-frame intervals and a message on disconnection.}
+\fin{Direct connection of the webcam to the dashboard is still to be implemented.}
+\titre{05 \quad / \quad VALIDATION}{Acceptance sheet}{Fill in one sheet per configuration and keep a photo of the assembly.}
+\newcommand{\champ}[1]{\par\bigskip #1\enspace\dotfill\par}
+\champ{Date and operator}
+\champ{Camera, lens and video mode}
+\champ{Height (cm) \makebox[45mm]{\dotfill} \quad Setback (cm)}
+\champ{Exposure, gain and white balance}
+\champ{Lighting and focus}
+\bigskip
+{\large\bfseries Physical checks to perform}\par
+\newcommand{\essai}[2]{\par\medskip\begin{minipage}[t]{.08\linewidth}\fbox{\rule{0pt}{3mm}\hspace{3mm}}\end{minipage}\begin{minipage}[t]{.91\linewidth}\raggedright\textbf{#1} #2\end{minipage}\par}
+\essai{A1 · Framing.}{Check that the grey card and all four corners are visible. Confirm that the toy disappears and then reappears.}
+\essai{A2 · Frame rate.}{Using the capture log, count the frames over 60 s. For a source set to 20 frames/s, aim for at least 1\,140 frames received. Record the longest interval.}
+\essai{A3 · Repeatability.}{Measure the mean grey of the same static scene three times. Investigate any deviation greater than 5\,\% of the first non-zero value. If a value is zero, the exposure must be checked.}
+\essai{A4 · Reconnection.}{After USB integration, unplug the camera and plug it back in. Check that the interruption is reported and that the stream resumes.}
+\champ{Results and deviations}
+\champ{Decision and corrections}
+\note{Virtual reference · Webots}{Two 640 × 360 pixel views in 50 ms steps. Observed frame rate on PC of 18,4 frames/s in real time. In the three lighting moods tested, the difference in mean grey between the raw image and the decoded JPEG stayed within two levels out of 255.}
+\fin{Jetson option · Repeat A1 to A4 and record memory, temperature and power consumption.}

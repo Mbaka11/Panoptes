@@ -16,7 +16,7 @@ homes = [os.getenv("WEBOTS_HOME"), Path(os.environ["LOCALAPPDATA"]) / "Programs/
 exe = next((p for h in homes if h and
             (p := Path(h) / "msys64/ucrt64/bin/webots.exe").is_file()), None)
 if not exe:
-    sys.exit("Définir WEBOTS_HOME vers le dossier Webots.")
+    sys.exit("Set WEBOTS_HOME to the Webots folder.")
 env = dict(os.environ, PANOPTES_RUN=mode,
            PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"])
 args = [str(exe), "--mode=realtime", "--stdout", "--stderr"]

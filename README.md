@@ -1,49 +1,61 @@
 # Panoptes
 
-## V0.3 · Le parc
+## V0.3 · The park
 
-Le [lecteur hors ligne](dashboard/park/index.html) ouvre les six vidéos du dossier media. Les deux vues montrent la même traversée sous trois éclairages. Consulte la [note sur la compréhension vidéo](docs/03-vision.md) pour les questions d’observation.
+The [offline player](dashboard/park/index.html) opens the six videos in the media folder. Both views show the same crossing under three lighting conditions. See the [note on video understanding](docs/03-vision.md) for the observation questions.
 
-Depuis la racine du projet, installer les dépendances puis démarrer le direct Webots.
+From the project root, install the dependencies, then start the Webots live view.
 
 ~~~powershell
 uv pip install --python .venv/Scripts/python.exe -r requirements-park.txt
 .\.venv\Scripts\python.exe run.py park
 ~~~
 
-Ouvrir [le direct local](http://127.0.0.1:8765/). Le bouton Monochrome agit sur la caméra principale. Figer la vue suspend l’affichage pendant que la simulation continue. Le diagnostic mesure le gris moyen avant compression. Voir le [cahier des charges et les plans](docs/banc-observation/Panoptes.pdf). Dans un second terminal, lancer les contrôles puis arrêter la scène.
+Open [the local live view](http://127.0.0.1:8765/). The Monochrome button acts on the main camera. Freezing the view pauses the display while the simulation continues. The diagnostic measures the mean gray level before compression. See the [specifications and drawings](docs/observation-bench/Panoptes.pdf). In a second terminal, run the checks, then stop the scene.
 
 ~~~powershell
 .\.venv\Scripts\python.exe tests/check_park.py
 New-Item -ItemType File -Path temp/park/stop -Force
 ~~~
 
-La commande de régénération des six MP4 est `.\.venv\Scripts\python.exe run.py record`. Les véhicules suivent des trajectoires prédéfinies. La cadence affichée en direct mesure la production des images par le contrôleur. Le navigateur peut en afficher moins.
+The command to regenerate the six MP4s is `.\.venv\Scripts\python.exe run.py record`. The vehicles follow predefined trajectories. The frame rate shown in the live view measures image production by the controller. The browser may display fewer.
 
-## Expériences Colab
+## Colab experiments
 
-Chaque notebook fonctionne indépendamment sur CPU avec des données synthétiques. [Résultats mesurés sur Colab](docs/04-resultats-colab.md).
+Each notebook runs independently on CPU with synthetic data. [Results measured on Colab](docs/04-colab-results.md).
 
-1. [Éclairage et mouvement apparent](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/01_lumiere.ipynb)
-2. [Convolutions denses et séparables](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/02_convolutions.ipynb)
-3. [Masquage vidéo et auto-supervision](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/03_video.ipynb)
-4. [Compression et mesures CPU](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/04_compression.ipynb)
+1. [Lighting and apparent motion](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/01_lighting.ipynb)
+2. [Dense and separable convolutions](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/02_convolutions.ipynb)
+3. [Video masking and self-supervision](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/03_video.ipynb)
+4. [Compression and CPU measurements](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/04_compression.ipynb)
 
-## Délégation
+## Desktop hardware
 
-Depuis PowerShell 7.2 ou supérieur avec Claude Code connecté, lancer par exemple `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. Chaque mission utilise le quota Claude et écrit son brouillon dans temp/opus. Le lanceur vérifie le modèle rapporté. Le responsable de l’intégration relit les réponses avant de les ajouter au projet.
+[Bench manual](docs/observation-bench/Panoptes.pdf) · [Grey card holder drawing](hardware/mechanical/drawings/PM01-A.pdf) · [STEP](hardware/mechanical/step/PM01-A.step) · [STL](hardware/mechanical/stl/PM01-A.stl)
 
-## V0.1 · Première expérience
+PM01-A is a digital prototype for a 2 mm rigid card. Measure the card before printing. Regenerate both exports from the repository root with **Python 3.11** and **uv**.
 
-Laboratoire de vision embarquée. Une caméra fixe observe une bille qui roule sur deux rampes dans Webots. La première expérience mesure la cadence d’acquisition et vérifie que le simulateur suit le temps réel.
+~~~powershell
+uv venv --python 3.11 .venv-cad
+uv pip install --python .venv-cad/Scripts/python.exe -r hardware/mechanical/requirements.txt
+.venv-cad/Scripts/python.exe hardware/mechanical/source/card_holder.py
+~~~
 
-![Image de la caméra Webots, 640 × 480](docs/camera.png)
+## Delegation
 
-[Scène et géométrie](simulation/README.md) · [Protocole et résultats](docs/01-evaluation-webots.md) · [Diagnostic matériel dans Colab](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/diagnostic.ipynb)
+From PowerShell 7.2 or later with Claude Code signed in, run for example `./tools/opus.ps1 -Tasks park,science -Parallelism 2`. Each task uses the Claude quota and writes its draft to temp/opus. The launcher checks the reported model. The integration lead reviews the responses before adding them to the project.
 
-## Démarrage sur Windows
+## V0.1 · First experiment
 
-Depuis la racine du dépôt, avec [uv](https://docs.astral.sh/uv/) et WinGet disponibles dans PowerShell, installer uniquement les composants manquants.
+Embedded vision laboratory. A fixed camera observes a ball rolling on two ramps in Webots. The first experiment measures the acquisition rate and checks that the simulator keeps up with real time.
+
+![Webots camera image, 640 × 480](docs/camera.png)
+
+[Scene and geometry](simulation/README.md) · [Protocol and results](docs/01-evaluation-webots.md) · [Hardware diagnostic in Colab](https://colab.research.google.com/github/Mbaka11/Panoptes/blob/main/notebooks/diagnostic.ipynb)
+
+## Getting started on Windows
+
+From the repository root, with [uv](https://docs.astral.sh/uv/) and WinGet available in PowerShell, install only the missing components.
 
 ~~~powershell
 winget install --id Cyberbotics.Webots --exact
@@ -51,11 +63,11 @@ uv venv --python 3.11 .venv
 .\.venv\Scripts\python.exe run.py demo
 ~~~
 
-Le lanceur recherche Webots dans les installations utilisateur et système. Pour une installation personnalisée, définir WEBOTS_HOME sur le dossier Webots. Webots fournit lui-même le module Python controller. La scène ne télécharge aucun modèle 3D.
+The launcher looks for Webots in user and system installations. For a custom installation, set WEBOTS_HOME to the Webots folder. Webots itself provides the Python controller module. The scene does not download any 3D models.
 
-## Mesures locales
+## Local measurements
 
-Fermer la démonstration avant de lancer les essais. Conserver la fenêtre dans le même état pendant chaque série. Les essais automatiques ferment leur propre instance de Webots.
+Close the demo before running the trials. Keep the window in the same state throughout each series. The automated trials close their own Webots instance.
 
 ~~~powershell
 .\.venv\Scripts\python.exe run.py smoke
@@ -64,10 +76,10 @@ Fermer la démonstration avant de lancer les essais. Conserver la fenêtre dans 
 .\.venv\Scripts\python.exe run.py low
 ~~~
 
-Le mode smoke vérifie le démarrage. Le mode full alterne trois fois caméra désactivée et caméra active. Les tests contrôlent le PNG, les horodatages, le mouvement et le calcul des statistiques. Les critères de performance sont évalués séparément dans le rapport.
+The smoke mode checks startup. The full mode alternates three times between camera disabled and camera enabled. The tests check the PNG, the timestamps, the motion and the statistics calculations. The performance criteria are evaluated separately in the report.
 
-Le mode low sert de comparaison en 320 × 240. Les sorties restent sous temp/ et sont remplacées à chaque nouvelle série du même type. Pour enregistrer aussi la charge globale du GPU NVIDIA, ajouter l’option --gpu au lancement de full. Les autres applications contribuent à ces mesures.
+The low mode serves as a comparison at 320 × 240. Outputs stay under temp/ and are replaced with each new series of the same type. To also record the overall NVIDIA GPU load, add the --gpu option when launching full. Other applications contribute to these measurements.
 
-## Suite de l’expérience
+## Next steps for the experiment
 
-Comparer des images du même objet en simulation et sur une caméra réelle. Le [notebook de diagnostic](notebooks/diagnostic.ipynb) vérifie le GPU attribué par Colab et la disponibilité de CUDA dans PyTorch. Il est indépendant de Webots. Une mesure sur matériel embarqué reste nécessaire pour évaluer une Jetson.
+Compare images of the same object in simulation and on a real camera. The [diagnostic notebook](notebooks/diagnostic.ipynb) checks the GPU assigned by Colab and the availability of CUDA in PyTorch. It is independent of Webots. A measurement on embedded hardware is still needed to evaluate a Jetson.

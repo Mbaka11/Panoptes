@@ -1,15 +1,19 @@
 # Panoptes
 
-- Centraliser les décisions, les vérifications et la synthèse dans le fil principal.
-- Pour les travaux parallèles explicitement demandés, déléguer les brouillons à Claude Code Opus 5.6 via tools/opus.ps1. Préférer Luna pour les contrôles simples. Les appels Claude utilisent le quota du compte connecté.
-- Chaque mission reçoit son propre dossier dans temp/opus. Relire les propositions avant de les intégrer. Garder les journaux et les informations du compte hors de Git.
-- Utiliser Google Colab pour exécuter les notebooks. Les vérifications locales peuvent analyser leur structure et compiler la syntaxe sans exécuter leurs cellules.
-- Utiliser la connexion Chrome par extension pour les essais web. Respecter le travail en cours sur le bureau Windows.
-- Documenter les mesures observées, les hypothèses et les limites de chaque expérience. Éviter les estimations de durée.
+- Centralize decisions, checks and the summary in the main thread.
+- For explicitly requested parallel work, delegate drafts to Claude Code Opus 5.6 via tools/opus.ps1. Prefer Luna for simple checks. Claude calls use the quota of the signed-in account.
+- Each task gets its own folder in temp/opus. Review the proposals before integrating them. Keep logs and account information out of Git.
+- Use Google Colab to run the notebooks. Local checks may analyze their structure and compile the syntax without executing their cells.
+- Use the Chrome extension connection for web tests. Respect work in progress on the Windows desktop.
+- Document the observed measurements, assumptions and limitations of each experiment. Avoid duration estimates.
 
-## Référence de conception matérielle
+## Hardware design reference
 
-- S’inspirer de https://github.com/ethangao907/TurretedDifferentialSwerve pour organiser les livrables du banc d’observation fixe. Concevoir nos propres pièces.
-- Conserver les sources paramétriques FreeCAD ou CadQuery, les exports STEP et STL en millimètres, les plans cotés PDF, la nomenclature et les photos de validation. Utiliser Blender pour les rendus et OrcaSlicer pour vérifier les impressions.
-- Pour une éventuelle carte personnalisée, séparer les sources KiCad, les fichiers de fabrication et les données d’assemblage. Identifier la révision de chaque pièce et son état de validation.
-- Produire les notices en LaTeX avec un PDF illustré, des vues éclatées et des étapes de montage. Conserver les sorties pédagogiques des notebooks Colab après contrôle.
+- Take inspiration from https://github.com/ethangao907/TurretedDifferentialSwerve to organize the deliverables for the fixed observation bench. Design our own parts.
+- Keep the parametric FreeCAD or CadQuery sources, the STEP and STL exports in millimeters, the dimensioned PDF drawings, the bill of materials and the validation photos. Use Blender for renders and OrcaSlicer to check prints.
+- For any custom board, separate the KiCad sources, the fabrication files and the assembly data. Identify the revision of each part and its validation status.
+- Produce the manuals in LaTeX with an illustrated PDF, exploded views and assembly steps. Keep the instructional outputs of the Colab notebooks after review.
+
+## Language
+
+- Write all repository content, documentation, code comments, interfaces and published results in English only. Use French for conversation with the user.

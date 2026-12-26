@@ -1,4 +1,4 @@
-"""Porte-mire de table PM01, révision A. Cotes en mm, prototype non imprimé."""
+"""Tabletop chart stand PM01, revision A. Dimensions in mm, prototype not printed."""
 from pathlib import Path
 
 import cadquery as cq
@@ -8,10 +8,10 @@ NAME = "PM01-A"
 
 
 def holder(width=60.0, thickness=2.0, clearance=0.4):
-    """Rainure ouverte aux extrémités pour une carte rigide verticale."""
+    """Open-ended slot for a vertical rigid card."""
     gap = thickness + clearance
     if width < 20 or thickness <= 0 or clearance < 0 or gap > 12:
-        raise ValueError("Dimensions incompatibles avec le socle de 32 mm")
+        raise ValueError("Dimensions incompatible with the 32 mm base")
     length = width + 4
     base = cq.Workplane("XY").box(length, 32, 3, centered=(True, True, False))
     base = base.edges("|Z").fillet(3)

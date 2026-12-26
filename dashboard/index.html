@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panoptes · Laboratoire de vision</title>
+<title>Panoptes · Vision Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1119;--panel:#121d2a;--edge:#273749;--fg:#ebf3fb;--muted:#9db1c8;--accent:#65e4ce}
 *{box-sizing:border-box}
@@ -51,50 +51,50 @@ td{border-radius:6px;font-size:20px;font-variant-numeric:tabular-nums;height:62p
 </style>
 <header><b class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 20Q20 -5 38 20Q20 45 2 20Z"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>PANOPTES</b><small>WEBOTS / V0.2</small></header>
 <main>
-<h1>Laboratoire de vision</h1>
-<p>Classification de formes en studio virtuel</p>
-<nav aria-label="Vues">
-<button id="browse" aria-pressed="true">Jeu de données</button>
-<button id="metrics" aria-pressed="false">Résultats Colab</button>
+<h1>Vision Lab</h1>
+<p>Shape classification in a virtual studio</p>
+<nav aria-label="Views">
+<button id="browse" aria-pressed="true">Dataset</button>
+<button id="metrics" aria-pressed="false">Colab results</button>
 </nav>
 <section id="explorer">
 <div class="row filters">
-<label>Forme<select id="label"><option value="">Toutes</option></select></label>
-<label>Éclairage<select id="light"><option value="">Tous</option></select></label>
-<label>Couleur<select id="color"><option value="">Toutes</option></select></label>
-<label>Répartition<select id="split"><option value="">Toutes</option></select></label>
+<label>Shape<select id="label"><option value="">All</option></select></label>
+<label>Lighting<select id="light"><option value="">All</option></select></label>
+<label>Color<select id="color"><option value="">All</option></select></label>
+<label>Split<select id="split"><option value="">All</option></select></label>
 <small id="count" aria-live="polite"></small>
 </div>
-<p id="status" role="status">Lecture des images…</p>
+<p id="status" role="status">Loading images…</p>
 <div id="gallery"></div>
-<footer id="pages" hidden><button id="prev">← Précédent</button><span id="page"></span><button id="next">Suivant →</button></footer>
+<footer id="pages" hidden><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></footer>
 </section>
 <section id="results" hidden>
 <div class="row">
-<div><div class="hint">Exactitude sur le jeu de test</div><div class="score" id="score">—</div></div>
-<button id="choose">Importer un fichier JSON</button><input type="file" id="file" accept=".json" hidden>
+<div><div class="hint">Test set accuracy</div><div class="score" id="score">—</div></div>
+<button id="choose">Import a JSON file</button><input type="file" id="file" accept=".json" hidden>
 </div>
-<p id="source" role="status">Aucun résultat chargé. Importez le fichier results.json exporté depuis Colab.</p>
+<p id="source" role="status">No results loaded. Import the results.json file exported from Colab.</p>
 <div id="charts" hidden>
-<article class="box"><h2>Matrice de confusion</h2><p>Lignes réelles et colonnes prédites. Chaque case indique le nombre d’images.</p><table id="matrix"></table></article>
-<article class="box"><h2>Exactitude en validation</h2><p id="epochs"></p><svg id="curve" viewBox="0 0 440 240" role="img" aria-label="Exactitude en validation par époque"></svg></article>
+<article class="box"><h2>Confusion matrix</h2><p>Actual rows and predicted columns. Each cell shows the number of images.</p><table id="matrix"></table></article>
+<article class="box"><h2>Validation accuracy</h2><p id="epochs"></p><svg id="curve" viewBox="0 0 440 240" role="img" aria-label="Validation accuracy per epoch"></svg></article>
 </div>
 </section>
 </main>
 <dialog id="preview" aria-labelledby="title">
-<div class="row"><strong id="title"></strong><button id="close">Fermer ×</button></div>
+<div class="row"><strong id="title"></strong><button id="close">Close ×</button></div>
 <img id="zoom" alt="">
 <code id="path"></code><p id="detail"></p>
 </dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const names={cube:'Cube',cylinder:'Cylindre',sphere:'Sphère',neutral:'Neutre',warm:'Chaud',cool:'Froid',soft:'Doux',side:'Latéral',coral:'Corail',azure:'Azur',jade:'Jade',amber:'Ambre',violet:'Violet',train:'Entraînement',val:'Validation',test:'Test'};
+const names={cube:'Cube',cylinder:'Cylinder',sphere:'Sphere',neutral:'Neutral',warm:'Warm',cool:'Cool',soft:'Soft',side:'Side',coral:'Coral',azure:'Azure',jade:'Jade',amber:'Amber',violet:'Violet',train:'Training',val:'Validation',test:'Test'};
 const fr=k=>Object.hasOwn(names,k)?names[k]:k;
 const base='../temp/dataset/';
 const keys=['label','light','color','split'];
-const num=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
-const pct=x=>num.format(x*100)+' %';
+const num=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+const pct=x=>num.format(x*100)+'%';
 let rows=[],page=0,perPage=12,filtered=[];
 function element(tag,text,cls){
   const el=document.createElement(tag);
@@ -116,13 +116,13 @@ function enlarge(r){
   $('zoom').alt=$('title').textContent;
   $('zoom').src=base+r.path;
   $('path').textContent=r.path;
-  $('detail').textContent=fr(r.split)+' · Pose '+r.pose_id+' · Échelle '+num.format(Number(r.scale));
+  $('detail').textContent=fr(r.split)+' · Pose '+r.pose_id+' · Scale '+num.format(Number(r.scale));
   $('preview').showModal();
 }
 function render(){
   const total=Math.ceil(filtered.length/perPage);
   $('count').textContent=filtered.length+' / '+rows.length+' images';
-  $('status').textContent=filtered.length?'':'Aucune image pour ces filtres.';
+  $('status').textContent=filtered.length?'':'No images match these filters.';
   $('gallery').replaceChildren();
   for(const r of filtered.slice(page*perPage,(page+1)*perPage)){
     const b=element('button','','tile'),img=new Image();
@@ -166,7 +166,7 @@ async function load(){
     }
     filter();
   }catch(e){
-    $('status').textContent='Jeu de données introuvable ou incomplet. Générez les images dans temp/dataset/ puis ouvrez /dashboard/ avec le serveur HTTP local.';
+    $('status').textContent='Dataset missing or incomplete. Generate the images in temp/dataset/, then open /dashboard/ with the local HTTP server.';
   }
 }
 load();
@@ -182,7 +182,7 @@ function plot(values){
   for(const n of [0,25,50,75,100]){
     const y=205-1.9*n;
     draw('line',{x1:52,x2:420,y1:y,y2:y,stroke:'#324457'});
-    draw('text',{x:44,y:y+4,fill:'#9db1c8','text-anchor':'end','font-size':12},n+' %');
+    draw('text',{x:44,y:y+4,fill:'#9db1c8','text-anchor':'end','font-size':12},n+'%');
   }
   if(!values.length)return;
   const points=values.map((v,i)=>[52+368*i/Math.max(1,values.length-1),205-v*190]);
@@ -212,7 +212,7 @@ function report(d,source){
     });
   });
   $('score').textContent=pct(accuracy);
-  $('epochs').textContent=history.length?'Meilleure valeur '+pct(Math.max(...history.map(h=>h.val_accuracy)))+' sur '+history.length+' époque(s).':'Historique indisponible.';
+  $('epochs').textContent=history.length?'Best value '+pct(Math.max(...history.map(h=>h.val_accuracy)))+' over '+history.length+' epoch(s).':'History unavailable.';
   plot(history.map(h=>h.val_accuracy));
   $('source').textContent=source;
   $('charts').hidden=false;
@@ -222,10 +222,10 @@ $('file').onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
   try{report(JSON.parse(await file.text()),file.name)}
-  catch{ $('source').textContent='Résultats illisibles. Vérifiez le format du fichier JSON.';$('score').textContent='—';$('charts').hidden=true }
+  catch{ $('source').textContent='Unreadable results. Check the JSON file format.';$('score').textContent='—';$('charts').hidden=true }
 };
 fetch('../temp/results.json',{cache:'no-store'}).then(async r=>{
   if(r.ok&&!$('file').files.length)report(await r.json(),'temp/results.json');
-}).catch(()=>{$('source').textContent='Résultats locaux indisponibles. Importez le fichier JSON de Colab.'});
+}).catch(()=>{$('source').textContent='Local results unavailable. Import the JSON file from Colab.'});
 </script>
 </html>

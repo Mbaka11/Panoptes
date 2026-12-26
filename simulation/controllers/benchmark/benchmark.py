@@ -52,7 +52,7 @@ def trial(index, active, warmup, duration):
         if active and tick % (period // step_ms) == 0:
             data = camera.getImage()
             if not data or len(data) != camera.getWidth() * camera.getHeight() * 4:
-                raise RuntimeError("Image BGRA manquante ou incomplète")
+                raise RuntimeError("Missing or incomplete BGRA image")
             samples.append((robot.getTime(), perf_counter() - start, *ball.getPosition()))
         now = perf_counter()
     elapsed = now - start
